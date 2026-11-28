@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0d1117">
+<title>Acumulación y distribución · Hub Financiero</title>
+<style>
+:root{--bg:#0d1117;--pn:#131722;--p2:#1a1e29;--bd:#2a2e39;--ink:#d1d4dc;--st:#f0f3fa;--dim:#8a8d99;--ac:#3b82f6;--ok:#22c55e;--wa:#f59e0b;--no:#ef4444;color-scheme:dark}
+@media(prefers-color-scheme:light){:root{--bg:#f3f5f9;--pn:#fff;--p2:#eef1f7;--bd:#dde1ea;--ink:#363a45;--st:#0e1117;--dim:#6b6f7c;--ac:#2563eb;--ok:#16a34a;--wa:#d97706;--no:#dc2626;color-scheme:light}}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;-webkit-font-smoothing:antialiased}
+.wrap{max-width:760px;margin:0 auto;padding:calc(12px + env(safe-area-inset-top,0px) + var(--tgtop,0px)) 12px calc(30px + env(safe-area-inset-bottom,0px))}
+header{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.btn{font:inherit;cursor:pointer;border:1px solid var(--bd);background:var(--p2);color:var(--st);border-radius:8px;padding:7px 12px;font-size:13px;font-weight:600;text-decoration:none;display:inline-flex;align-items:center}
+.btn.x{background:#000;color:#fff;border-color:#333}
+h1{font-size:18px;margin:14px 0 4px;color:var(--st)}
+.sub{font-size:12.5px;color:var(--dim);line-height:1.55}
+.card{background:var(--pn);border:1px solid var(--bd);border-radius:12px;padding:12px;margin-top:12px}
+.ring{display:block;margin:0 auto;max-width:340px;width:100%}
+.ring path{cursor:pointer;transition:opacity .15s}
+.ring text{pointer-events:none}
+.fila{display:flex;gap:6px;overflow-x:auto;margin-top:12px;padding-bottom:2px}
+.tab{flex:none;font:inherit;font-size:12.5px;font-weight:600;border:1px solid var(--bd);background:var(--p2);color:var(--ink);border-radius:16px;padding:6px 11px;cursor:pointer}
+.tab.on{background:var(--ac);border-color:var(--ac);color:#fff}
+.row{border-top:1px solid var(--bd);padding:9px 0;cursor:pointer}
+.row:first-child{border-top:0}
+.rt{display:flex;align-items:center;gap:10px}
+.nm{flex:1;min-width:0}
+.nm b{display:block;font-size:14px;color:var(--st);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nm span{font-size:11.5px;color:var(--dim)}
+.bd{flex:none;font-size:11px;font-weight:700;border-radius:10px;padding:3px 8px;color:#fff;white-space:nowrap}
+.sp{flex:none;width:64px;height:26px}
+.det{margin-top:8px}
+.leg{display:flex;flex-wrap:wrap;gap:10px;font-size:11px;color:var(--dim);margin-top:6px}
+.leg i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:4px;vertical-align:-1px;opacity:.85}
+.note{font-size:11.5px;color:var(--dim);line-height:1.55;margin-top:14px}
+.estado{font-size:12px;color:var(--dim);text-align:center;margin-top:8px}
+</style></head><body>
+<div class="wrap">
+<header><a class="btn" href="index.html">← Hub</a><button class="btn x" id="shx" type="button">𝕏 Compartir</button></header>
+<h1>🔄 Acumulación y distribución</h1>
+<div class="sub">¿En qué fase del ciclo está cada activo? Acumulación (suelo), subida, distribución (techo) o caída. Pulsa un trozo del círculo para filtrar y un activo para ver su gráfico con las fases pintadas.</div>
+<div class="card"><svg class="ring" id="ring" viewBox="0 0 320 320" role="img" aria-label="Círculo del ciclo"></svg><div class="estado" id="est">Cargando…</div></div>
+<div class="fila" id="gr"></div>
+<div class="card" id="lista"></div>
+<div class="note"><b>Cómo se calcula:</b> con velas semanales y la media de 40 semanas. <b>Subida:</b> precio sobre una media que sube. <b>Caída:</b> precio bajo una media que baja. Si la media está plana, mira de dónde venía: tras una subida es <b>distribución</b>; tras una caída, <b>acumulación</b>. Es una aproximación automática y con retraso, no una señal de compra o venta. Para entenderlo mejor, mira la lección del ciclo del mercado en la <a href="escuela.html" style="color:var(--ac)">Escuela del Hub</a>. Gratis, sin registrarte. Informativo, no es consejo financiero.</div>
+</div>
+<script src="telegram.js" defer></script>
+<script>
+(function(){
+'use strict';
+var LISTA=[["ANT","Anthropic","IA"],["NVDA","Nvidia","IA"],["AVGO","Broadcom","IA"],["PLTR","Palantir","IA"],["AMD","AMD","IA"],["TSM","TSMC","IA"],["ARM","Arm Holdings","IA"],["SMCI","Super Micro","IA"],["CRWV","CoreWeave","IA"],["MU","Micron","IA"],["QCOM","Qualcomm","IA"],["INTC","Intel","IA"],["ASML","ASML","IA"],["AMAT","Applied Materials","IA"],["LRCX","Lam Research","IA"],["MRVL","Marvell","IA"],["DELL","Dell","IA"],["SNOW","Snowflake","IA"],["ORCL","Oracle","IA"],["CRM","Salesforce","IA"],["NOW","ServiceNow","IA"],["ADBE","Adobe","IA"],["PANW","Palo Alto","IA"],["CRWD","CrowdStrike","IA"],["DDOG","Datadog","IA"],["AAPL","Apple","Big Tech"],["MSFT","Microsoft","Big Tech"],["AMZN","Amazon","Big Tech"],["GOOGL","Alphabet","Big Tech"],["META","Meta","Big Tech"],["TSLA","Tesla","Big Tech"],["NFLX","Netflix","Big Tech"],["CSCO","Cisco","Big Tech"],["IBM","IBM","Big Tech"],["SPCX","SpaceX","Innovación"],["RKLB","Rocket Lab","Innovación"],["IONQ","IonQ","Innovación"],["MP","MP Materials","Innovación"],["RBLX","Roblox","Innovación"],["RDDT","Reddit","Innovación"],["SHOP","Shopify","Innovación"],["SPOT","Spotify","Innovación"],["ABNB","Airbnb","Innovación"],["UBER","Uber","Innovación"],["COIN","Coinbase","Cripto en bolsa"],["MSTR","Strategy (MSTR)","Cripto en bolsa"],["MARA","Marathon Digital","Cripto en bolsa"],["CRCL","Circle","Cripto en bolsa"],["HOOD","Robinhood","Cripto en bolsa"],["PURR","Hyperliquid Strategies (PURR)","Cripto en bolsa"],["IBIT","Bitcoin ETF (IBIT)","Cripto en bolsa"],["BTC-USD","Bitcoin","Cripto"],["ETH-USD","Ethereum","Cripto"],["SOL-USD","Solana","Cripto"],["BNB-USD","BNB","Cripto"],["XRP-USD","XRP","Cripto"],["ADA-USD","Cardano","Cripto"],["AVAX-USD","Avalanche","Cripto"],["LINK-USD","Chainlink","Cripto"],["DOGE-USD","Dogecoin","Cripto"],["DOT-USD","Polkadot","Cripto"],["LTC-USD","Litecoin","Cripto"],["NEAR-USD","NEAR","Cripto"],["SUI20947-USD","Sui","Cripto"],["HYPE32196-USD","Hyperliquid (HYPE)","Cripto"],["GC=F","Oro","Materias primas"],["SI=F","Plata","Materias primas"],["HG=F","Cobre","Materias primas"],["PL=F","Platino","Materias primas"],["CL=F","Petróleo WTI","Materias primas"],["BZ=F","Brent","Materias primas"],["NG=F","Gas natural","Materias primas"],["KC=F","Café","Materias primas"],["ZW=F","Trigo","Materias primas"],["URA","Uranio (URA)","Materias primas"],["EURUSD=X","EUR/USD","Materias primas"],["DX-Y.NYB","Índice dólar","Materias primas"],["^GSPC","S&P 500","Índices"],["^IXIC","Nasdaq Composite","Índices"],["^NDX","Nasdaq 100","Índices"],["^DJI","Dow Jones","Índices"],["^RUT","Russell 2000","Índices"],["^IBEX","IBEX 35","Índices"],["^GDAXI","DAX","Índices"],["^STOXX50E","Euro Stoxx 50","Índices"],["^FTSE","FTSE 100","Índices"],["^FCHI","CAC 40","Índices"],["^N225","Nikkei 225","Índices"],["^VIX","VIX","Índices"],["^TNX","Bono EEUU 10 años","Índices"],["SAN.MC","Santander","España"],["BBVA.MC","BBVA","España"],["ITX.MC","Inditex","España"],["IBE.MC","Iberdrola","España"],["TEF.MC","Telefónica","España"],["REP.MC","Repsol","España"],["CABK.MC","CaixaBank","España"],["ELE.MC","Endesa","España"],["AMS.MC","Amadeus","España"],["NTGY.MC","Naturgy","España"],["BKT.MC","Bankinter","España"],["SAB.MC","Banco Sabadell","España"],["ACS.MC","ACS","España"],["FER.MC","Ferrovial","España"],["GRF.MC","Grifols","España"],["MAP.MC","Mapfre","España"],["CLNX.MC","Cellnex","España"],["IAG.MC","IAG (Iberia)","España"],["ANA.MC","Acciona","España"],["ENG.MC","Enagás","España"],["RED.MC","Redeia","España"],["AENA.MC","Aena","España"],["ROVI.MC","Rovi","España"],["IDR.MC","Indra","España"],["ACX.MC","Acerinox","España"],["COL.MC","Colonial","España"],["SAP","SAP","Europa"],["SIE.DE","Siemens","Europa"],["ALV.DE","Allianz","Europa"],["MBG.DE","Mercedes-Benz","Europa"],["BMW.DE","BMW","Europa"],["MC.PA","LVMH","Europa"],["TTE.PA","TotalEnergies","Europa"],["AIR.PA","Airbus","Europa"],["NESN.SW","Nestlé","Europa"],["NOVN.SW","Novartis","Europa"],["NVO","Novo Nordisk","Europa"],["SHEL","Shell","Europa"],["AZN","AstraZeneca","Europa"],["JPM","JPMorgan","Banca y pagos"],["V","Visa","Banca y pagos"],["MA","Mastercard","Banca y pagos"],["PYPL","PayPal","Banca y pagos"],["BRK-B","Berkshire Hathaway","Banca y pagos"],["BAC","Bank of America","Banca y pagos"],["GS","Goldman Sachs","Banca y pagos"],["MS","Morgan Stanley","Banca y pagos"],["C","Citigroup","Banca y pagos"],["WFC","Wells Fargo","Banca y pagos"],["WMT","Walmart","Consumo y salud"],["COST","Costco","Consumo y salud"],["KO","Coca-Cola","Consumo y salud"],["PEP","PepsiCo","Consumo y salud"],["SBUX","Starbucks","Consumo y salud"],["NKE","Nike","Consumo y salud"],["DIS","Disney","Consumo y salud"],["PG","Procter & Gamble","Consumo y salud"],["HD","Home Depot","Consumo y salud"],["BKNG","Booking","Consumo y salud"],["JNJ","Johnson & Johnson","Consumo y salud"],["LLY","Eli Lilly","Consumo y salud"],["UNH","UnitedHealth","Consumo y salud"],["PFE","Pfizer","Consumo y salud"],["MRK","Merck","Consumo y salud"],["ABBV","AbbVie","Consumo y salud"],["XOM","ExxonMobil","Energía e industria"],["CVX","Chevron","Energía e industria"],["BA","Boeing","Energía e industria"],["LMT","Lockheed Martin","Energía e industria"],["RTX","RTX","Energía e industria"],["CAT","Caterpillar","Energía e industria"],["GE","GE Aerospace","Energía e industria"],["DE","Deere","Energía e industria"],["F","Ford","Energía e industria"],["BABA","Alibaba","Energía e industria"],["SPY","S&P 500 (SPY)","ETFs"],["QQQ","Nasdaq 100 (QQQ)","ETFs"],["DIA","Dow Jones (DIA)","ETFs"],["IWM","Russell 2000 (IWM)","ETFs"],["SMH","Semiconductores (SMH)","ETFs"],["XLK","Tecnología (XLK)","ETFs"],["XLF","Financiero (XLF)","ETFs"],["XLE","Energía (XLE)","ETFs"],["GLD","Oro (GLD)","ETFs"],["SLV","Plata (SLV)","ETFs"],["TLT","Bonos 20A (TLT)","ETFs"],["ARKK","ARK Innovation","ETFs"],["EEM","Emergentes (EEM)","ETFs"]];
+var FASES=[['acu','Acumulación','#22c55e'],['sub','Subida','#3b82f6'],['dis','Distribución','#f59e0b'],['cai','Caída','#ef4444']];
+var COL={acu:'#22c55e',sub:'#3b82f6',dis:'#f59e0b',cai:'#ef4444'},NOM={acu:'Acumulación',sub:'Subida',dis:'Distribución',cai:'Caída'};
+var $=function(i){return document.getElementById(i)};
+var R={},FIL=null,GRP='Todos',ABIERTO=null,NS='http://www.w3.org/2000/svg';
+function fich(s){return 'historico/w_'+s.replace(/[^A-Za-z0-9]+/g,'_')+'.json'}
+function sma(a,n){var o=[],s=0,i;for(i=0;i<a.length;i++){s+=a[i];if(i>=n)s-=a[i-n];o.push(i>=n-1?s/n:null)}return o}
+// fase en cada semana
+function fases(c,h,l){
+  var n=c.length,m=sma(c,40),f=[],i;
+  for(i=0;i<n;i++){
+    if(m[i]==null||i<48){f.push(null);continue}
+    var sl=m[i]/m[i-8]-1,j=Math.max(0,i-51),hi=-1e99,lo=1e99,k;
+    for(k=j;k<=i;k++){if(h[k]>hi)hi=h[k];if(l[k]<lo)lo=l[k]}
+    var pos=hi>lo?(c[i]-lo)/(hi-lo):.5,pr=(i>=75&&m[i-34]!=null)?(m[i-8]/m[i-34]-1):null;
+    if(c[i]>m[i]&&sl>=.02)f.push('sub');
+    else if(c[i]<m[i]&&sl<=-.02)f.push('cai');
+    else if(pr!=null&&pr>.03)f.push('dis');
+    else if(pr!=null&&pr<-.03)f.push('acu');
+    else f.push(pos>=.5?'dis':'acu');
+  }
+  return f;
+}
+function analiza(sym,d){
+  var b=d.b;if(!b||b.length<60)return null;
+  var c=b.map(function(x){return x[4]}),h=b.map(function(x){return x[2]}),l=b.map(function(x){return x[3]});
+  if(d.p)c[c.length-1]=d.p;
+  var f=fases(c,h,l),m=sma(c,40),n=c.length-1,ult=f[n];if(!ult)return null;
+  var mx=Math.max.apply(null,h.slice(-52));
+  var sp=[],st=Math.max(1,Math.floor(52/26)),i;for(i=n-52;i<=n;i+=st)if(i>=0)sp.push(c[i]);
+  return{f:ult,dd:c[n]/mx-1,ma:c[n]/m[n]-1,sp:sp,t:b[n][0]};
+}
+function pie(i,cx,cy,r0,r1,a0,a1){
+  var p=function(r,a){return[cx+r*Math.cos(a),cy+r*Math.sin(a)]},A=p(r1,a0),B=p(r1,a1),C=p(r0,a1),D=p(r0,a0);
+  return'M'+A[0]+' '+A[1]+'A'+r1+' '+r1+' 0 0 1 '+B[0]+' '+B[1]+'L'+C[0]+' '+C[1]+'A'+r0+' '+r0+' 0 0 0 '+D[0]+' '+D[1]+'Z';
+}
+function S(t,at,tx){var e=document.createElementNS(NS,t),k;for(k in at)e.setAttribute(k,at[k]);if(tx!=null)e.textContent=tx;return e}
+function visibles(){return LISTA.filter(function(x){return R[x[0]]&&(GRP==='Todos'||x[2]===GRP)})}
+function ring(){
+  var s=$('ring');s.textContent='';var v=visibles(),cnt={acu:0,sub:0,dis:0,cai:0};v.forEach(function(x){cnt[R[x[0]].f]++});
+  var tot=v.length||1;
+  // orden horario desde abajo: acumulación (abajo), subida (derecha), distribución (arriba), caída (izquierda)
+  var ang={acu:[Math.PI*.25,Math.PI*.75],sub:[-Math.PI*.25,Math.PI*.25],dis:[-Math.PI*.75,-Math.PI*.25],cai:[Math.PI*.75,Math.PI*1.25]};
+  var pos={acu:[160,252],sub:[246,164],dis:[160,82],cai:[74,164]};
+  FASES.forEach(function(z){
+    var k=z[0],a=ang[k],e=S('path',{d:pie(0,160,160,62,150,a[0]+.02,a[1]-.02),fill:z[2],opacity:(FIL&&FIL!==k)?.28:.9});
+    e.onclick=function(){FIL=(FIL===k)?null:k;ring();lista()};s.appendChild(e);
+    s.appendChild(S('text',{x:pos[k][0],y:pos[k][1]-4,fill:'#fff','font-size':12,'font-weight':700,'text-anchor':'middle'},z[1]));
+    s.appendChild(S('text',{x:pos[k][0],y:pos[k][1]+14,fill:'#fff','font-size':16,'font-weight':800,'text-anchor':'middle'},String(cnt[k])));
+  });
+  s.appendChild(S('text',{x:160,y:156,fill:'var(--st)','font-size':26,'font-weight':800,'text-anchor':'middle'},String(v.length)));
+  s.appendChild(S('text',{x:160,y:176,fill:'var(--dim)','font-size':11,'text-anchor':'middle'},FIL?NOM[FIL]:'activos'));
+}
+function spark(sp,col){
+  var w=64,h=26,mn=Math.min.apply(null,sp),mx=Math.max.apply(null,sp),d=sp.map(function(v,i){return(i?'L':'M')+(i/(sp.length-1)*w).toFixed(1)+' '+(h-2-(v-mn)/((mx-mn)||1)*(h-4)).toFixed(1)}).join('');
+  return'<svg class="sp" viewBox="0 0 64 26"><path d="'+d+'" fill="none" stroke="'+col+'" stroke-width="1.8" stroke-linejoin="round"/></svg>';
+}
+function esc(t){return String(t).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function pct(x){return(x>=0?'+':'')+(x*100).toFixed(0)+' %'}
+function lista(){
+  var c=$('lista'),v=visibles().filter(function(x){return!FIL||R[x[0]].f===FIL});
+  var ord={acu:0,sub:1,dis:2,cai:3};
+  v.sort(function(a,b){return ord[R[a[0]].f]-ord[R[b[0]].f]||R[a[0]].dd-R[b[0]].dd});
+  if(!v.length){c.innerHTML='<div class="sub">'+(Object.keys(R).length?'No hay activos con ese filtro.':'Cargando datos…')+'</div>';return}
+  c.innerHTML=v.map(function(x){var r=R[x[0]];
+    return'<div class="row" data-s="'+esc(x[0])+'"><div class="rt"><div class="nm"><b>'+esc(x[1])+'</b><span>'+esc(x[2])+' · desde máximo '+pct(r.dd)+' · vs media 40s '+pct(r.ma)+'</span></div>'+spark(r.sp,COL[r.f])+'<span class="bd" style="background:'+COL[r.f]+'">'+NOM[r.f]+'</span></div>'+(ABIERTO===x[0]?'<div class="det" id="det"></div>':'')+'</div>'}).join('');
+  Array.prototype.forEach.call(c.querySelectorAll('.row'),function(e){e.onclick=function(){var s=e.getAttribute('data-s');ABIERTO=(ABIERTO===s)?null:s;lista();if(ABIERTO)detalle(ABIERTO)}});
+  if(ABIERTO&&$('det'))detalle(ABIERTO);
+}
+var BAR={};
+function detalle(sym){
+  var el=$('det');if(!el)return;
+  var go=function(d){
+    var b=d.b.slice(-170),c=b.map(function(x){return x[4]}),h=b.map(function(x){return x[2]}),l=b.map(function(x){return x[3]});
+    if(d.p)c[c.length-1]=d.p;
+    var full=d.b.map(function(x){return x[4]}),fh=d.b.map(function(x){return x[2]}),fl=d.b.map(function(x){return x[3]});if(d.p)full[full.length-1]=d.p;
+    var f=fases(full,fh,fl).slice(-b.length),m=sma(full,40).slice(-b.length);
+    var W=340,H=170,x0=6,x1=W-6,y0=8,y1=H-8,mn=Math.min.apply(null,c.concat(l)),mx=Math.max.apply(null,c.concat(h));
+    var X=function(i){return x0+i/(c.length-1)*(x1-x0)},Y=function(v){return y1-(v-mn)/((mx-mn)||1)*(y1-y0)};
+    var o='<svg viewBox="0 0 '+W+' '+H+'" width="100%" style="display:block">',i,j=0;
+    for(i=1;i<=c.length;i++){if(i===c.length||f[i]!==f[j]){if(f[j])o+='<rect x="'+X(j).toFixed(1)+'" y="'+y0+'" width="'+Math.max(1,X(Math.min(i,c.length-1))-X(j)).toFixed(1)+'" height="'+(y1-y0)+'" fill="'+COL[f[j]]+'" opacity=".16"/>';j=i}}
+    var p=c.map(function(v,k){return(k?'L':'M')+X(k).toFixed(1)+' '+Y(v).toFixed(1)}).join(''),q='',pen=0;
+    m.forEach(function(v,k){if(v==null)return;q+=(pen?'L':'M')+X(k).toFixed(1)+' '+Y(v).toFixed(1);pen=1});
+    o+='<path d="'+q+'" fill="none" stroke="#f59e0b" stroke-width="1.4" stroke-dasharray="4 3"/><path d="'+p+'" fill="none" stroke="var(--st)" stroke-width="1.8" stroke-linejoin="round"/></svg>';
+    o+='<div class="leg"><span><i style="background:#22c55e"></i>Acumulación</span><span><i style="background:#3b82f6"></i>Subida</span><span><i style="background:#f59e0b"></i>Distribución</span><span><i style="background:#ef4444"></i>Caída</span><span>- - media 40 semanas</span></div>';
+    var e2=$('det');if(e2&&ABIERTO===sym)e2.innerHTML=o;
+  };
+  if(BAR[sym])return go(BAR[sym]);
+  el.innerHTML='<div class="sub">Cargando gráfico…</div>';
+  fetch(fich(sym)).then(function(r){return r.json()}).then(function(d){BAR[sym]=d;go(d)}).catch(function(){var e2=$('det');if(e2)e2.innerHTML='<div class="sub">Sin datos para este activo.</div>'});
+}
+function grupos(){
+  var gs=['Todos'],seen={};LISTA.forEach(function(x){if(!seen[x[2]]){seen[x[2]]=1;gs.push(x[2])}});
+  $('gr').innerHTML=gs.map(function(g){return'<button class="tab'+(g===GRP?' on':'')+'" data-g="'+esc(g)+'">'+esc(g)+'</button>'}).join('');
+  Array.prototype.forEach.call($('gr').querySelectorAll('.tab'),function(b){b.onclick=function(){GRP=b.getAttribute('data-g');ABIERTO=null;grupos();ring();lista()}});
+}
+// caché local: primera pintura instantánea
+var CK='ad1';
+try{var g=JSON.parse(localStorage.getItem(CK)||'null');if(g&&g.r)R=g.r}catch(e){}
+function guarda(){try{localStorage.setItem(CK,JSON.stringify({r:R}))}catch(e){}}
+function estado(t){$('est').textContent=t}
+function carga(){
+  var cola=LISTA.map(function(x){return x[0]}),hechos=0,ok=0,total=cola.length,act=0;
+  function uno(){
+    if(!cola.length){if(act===0){guarda();var u=0;Object.keys(R).forEach(function(k){if(R[k].t>u)u=R[k].t});estado(ok+' de '+total+' activos · datos hasta '+(u?new Date(u*1000).toLocaleDateString('es-ES'):'—'));ring();lista()}return}
+    var s=cola.shift();act++;
+    fetch(fich(s)).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(d){var a=analiza(s,d);if(a){R[s]=a;ok++}}).catch(function(){}).then(function(){act--;hechos++;if(hechos%20===0){estado('Actualizando… '+hechos+'/'+total);ring();lista()}uno()});
+  }
+  for(var k=0;k<8;k++)uno();
+}
+var WEB='https://dashboard482.github.io/dashboard/acumulacion_distribucion.html';
+function abrir(u){try{if(window.Telegram&&Telegram.WebApp&&Telegram.WebApp.openLink)return Telegram.WebApp.openLink(u)}catch(e){}window.open(u,'_blank')}
+$('shx').onclick=function(){abrir('https://twitter.com/intent/tweet?text='+encodeURIComponent('🔄 ¿En qué fase del ciclo está cada activo? Acumulación, subida, distribución o caída\n🆓 Gratis, sin registrarte en nada: solo ganas de enseñar\nHub Financiero 👉 ')+'&url='+encodeURIComponent(WEB))};
+grupos();ring();lista();
+if(Object.keys(R).length)estado('Actualizando…');
+carga();
+})();
+</script></body></html>
