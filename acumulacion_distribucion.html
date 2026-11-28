@@ -56,7 +56,7 @@ details.ex[open] summary::after{content:'▴'}
 <div class="it"><b style="background:#3b82f6">Subida</b>El precio está por encima de su media de 40 semanas y esa media sube. Tendencia alcista clara, con cada vez más gente entrando.</div>
 <div class="it"><b style="background:#f59e0b">Distribución</b>Tras una gran subida, el precio se queda lateral cerca de máximos. Se supone que quienes compraron barato van vendiendo poco a poco a los que llegan tarde. Es el techo del ciclo, pero a veces el precio sigue subiendo.</div>
 <div class="it"><b style="background:#ef4444">Caída</b>El precio está por debajo de su media de 40 semanas y esa media baja. Tendencia bajista, con miedo y ventas.</div>
-<div class="it"><u>Compresión</u>: cuando el precio se aprieta en un rango cada vez más estrecho, con poco movimiento. Suele aparecer al final de una acumulación o de una distribución, y suele terminar con un movimiento fuerte hacia un lado, aunque no se sabe hacia cuál. La página lo marca con ⚡ cuando el rango semanal de las últimas 8 semanas es claramente menor que el habitual del último año.</div>
+<div class="it"><u>Compresión</u>: cuando el precio se aprieta en un rango cada vez más estrecho, con poco movimiento. Suele aparecer al final de una acumulación o de una distribución, y suele terminar con un movimiento fuerte hacia un lado, aunque no se sabe hacia cuál. La página lo marca con ⚡ cuando el rango semanal de las últimas 8 semanas está entre el 20 % más pequeño de toda la historia de ese mismo activo (5 años).</div>
 <div class="it"><u>Media de 40 semanas</u>: el precio medio de las últimas 40 semanas (unos 9 meses). Es la línea naranja discontinua del gráfico. Sirve para ver si el precio está por encima o por debajo de su tendencia de fondo.</div>
 <div class="it"><u>Desde máximo</u>: lo que está el precio por debajo de su máximo de las últimas 52 semanas. «−40 %» significa que ha caído un 40 % desde su techo del último año.</div>
 <div class="it"><u>vs media 40s</u>: lo lejos que está el precio de su media de 40 semanas. «+17 %» es que está un 17 % por encima; «−10 %», un 10 % por debajo.</div>
@@ -103,8 +103,10 @@ function analiza(sym,d){
   var f=fases(c,h,l),m=sma(c,40),n=c.length-1,ult=f[n];if(!ult)return null;
   var mx=Math.max.apply(null,h.slice(-52));
   var sp=[],st=Math.max(1,Math.floor(52/26)),i;for(i=n-52;i<=n;i+=st)if(i>=0)sp.push(c[i]);
-  var rg=function(a,z){var t=0,k;for(k=z[0];k<=z[1];k++)t+=(h[k]-l[k])/c[k];return t/(z[1]-z[0]+1)};
-  var comp=n>=52?(rg(0,[n-7,n])/rg(0,[n-51,n])<.7):false;
+  var rs=[],t8=0,k;
+  for(k=0;k<=n;k++){t8+=(h[k]-l[k])/c[k];if(k>=8)t8-=(h[k-8]-l[k-8])/c[k-8];if(k>=7)rs.push(t8/8)}
+  var ult8=rs[rs.length-1],menor=0;rs.forEach(function(v){if(v<ult8)menor++});
+  var comp=rs.length>=60?(menor/rs.length<=.2):false;
   return{c:comp,f:ult,dd:c[n]/mx-1,ma:c[n]/m[n]-1,sp:sp,t:b[n][0]};
 }
 function pie(i,cx,cy,r0,r1,a0,a1){
@@ -177,7 +179,7 @@ function grupos(){
   Array.prototype.forEach.call($('gr').querySelectorAll('.tab'),function(b){b.onclick=function(){GRP=b.getAttribute('data-g');ABIERTO=null;grupos();comp();ring();lista()}});
 }
 // caché local: primera pintura instantánea
-var CK='ad2';
+var CK='ad3';
 try{var g=JSON.parse(localStorage.getItem(CK)||'null');if(g&&g.r)R=g.r}catch(e){}
 function guarda(){try{localStorage.setItem(CK,JSON.stringify({r:R}))}catch(e){}}
 function estado(t){$('est').textContent=t}
