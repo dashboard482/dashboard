@@ -33,6 +33,17 @@ h1{font-size:18px;margin:14px 0 4px;color:var(--st)}
 .leg{display:flex;flex-wrap:wrap;gap:10px;font-size:11px;color:var(--dim);margin-top:6px}
 .leg i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:4px;vertical-align:-1px;opacity:.85}
 .note{font-size:11.5px;color:var(--dim);line-height:1.55;margin-top:14px}
+.ch{flex:none;color:var(--dim);font-size:20px;line-height:1;transition:transform .15s}
+.row.op .ch{transform:rotate(90deg)}
+.hint{font-size:12px;color:var(--dim);margin:12px 2px 0}
+details.ex{background:var(--pn);border:1px solid var(--bd);border-radius:12px;margin-top:12px}
+details.ex summary{cursor:pointer;padding:12px;font-weight:700;font-size:14px;color:var(--st);list-style:none}
+details.ex summary::-webkit-details-marker{display:none}
+details.ex summary::after{content:'▾';float:right;color:var(--dim)}
+details.ex[open] summary::after{content:'▴'}
+.ex .it{padding:10px 12px;border-top:1px solid var(--bd);font-size:13px;line-height:1.55}
+.ex .it b{display:inline-block;color:#fff;border-radius:8px;padding:1px 8px;margin-right:6px;font-size:12px}
+.ex .it u{text-decoration:none;font-weight:700;color:var(--st)}
 .estado{font-size:12px;color:var(--dim);text-align:center;margin-top:8px}
 </style></head><body>
 <div class="wrap">
@@ -40,7 +51,21 @@ h1{font-size:18px;margin:14px 0 4px;color:var(--st)}
 <h1>🔄 Acumulación y distribución</h1>
 <div class="sub">¿En qué fase del ciclo está cada activo? Acumulación (suelo), subida, distribución (techo) o caída. Pulsa un trozo del círculo para filtrar y un activo para ver su gráfico con las fases pintadas.</div>
 <div class="card"><svg class="ring" id="ring" viewBox="0 0 320 320" role="img" aria-label="Círculo del ciclo"></svg><div class="estado" id="est">Cargando…</div></div>
+<details class="ex"><summary>ℹ️ ¿Qué significa cada cosa?</summary>
+<div class="it"><b style="background:#22c55e">Acumulación</b>El precio ha caído mucho y ahora está lateral y bajo. La subida aún no ha empezado: se supone que los inversores pacientes van comprando sin llamar la atención. Es el suelo del ciclo, pero a veces sigue cayendo.</div>
+<div class="it"><b style="background:#3b82f6">Subida</b>El precio está por encima de su media de 40 semanas y esa media sube. Tendencia alcista clara, con cada vez más gente entrando.</div>
+<div class="it"><b style="background:#f59e0b">Distribución</b>Tras una gran subida, el precio se queda lateral cerca de máximos. Se supone que quienes compraron barato van vendiendo poco a poco a los que llegan tarde. Es el techo del ciclo, pero a veces el precio sigue subiendo.</div>
+<div class="it"><b style="background:#ef4444">Caída</b>El precio está por debajo de su media de 40 semanas y esa media baja. Tendencia bajista, con miedo y ventas.</div>
+<div class="it"><u>Compresión</u>: cuando el precio se aprieta en un rango cada vez más estrecho, con poco movimiento. Suele aparecer al final de una acumulación o de una distribución, y suele terminar con un movimiento fuerte hacia un lado, aunque no se sabe hacia cuál. La página lo marca con ⚡ cuando el rango semanal de las últimas 8 semanas es claramente menor que el habitual del último año.</div>
+<div class="it"><u>Media de 40 semanas</u>: el precio medio de las últimas 40 semanas (unos 9 meses). Es la línea naranja discontinua del gráfico. Sirve para ver si el precio está por encima o por debajo de su tendencia de fondo.</div>
+<div class="it"><u>Desde máximo</u>: lo que está el precio por debajo de su máximo de las últimas 52 semanas. «−40 %» significa que ha caído un 40 % desde su techo del último año.</div>
+<div class="it"><u>vs media 40s</u>: lo lejos que está el precio de su media de 40 semanas. «+17 %» es que está un 17 % por encima; «−10 %», un 10 % por debajo.</div>
+<div class="it"><u>Mini línea</u> de cada fila: la evolución del último año. <u>Colores del gráfico</u>: el fondo se pinta con la fase en la que estaba el activo en cada semana.</div>
+<div class="it">Las fases se calculan con reglas sencillas y llegan con retraso: son una referencia, no una señal de compra o venta. Más a fondo, en la <a href="escuela.html" style="color:var(--ac)">Escuela del Hub</a> (lección «El ciclo del mercado»).</div>
+</details>
 <div class="fila" id="gr"></div>
+<div class="hint">👆 Pulsa un activo para abrir su gráfico con las fases pintadas.</div>
+<div class="fila" id="cp"></div>
 <div class="card" id="lista"></div>
 <div class="note"><b>Cómo se calcula:</b> con velas semanales y la media de 40 semanas. <b>Subida:</b> precio sobre una media que sube. <b>Caída:</b> precio bajo una media que baja. Si la media está plana, mira de dónde venía: tras una subida es <b>distribución</b>; tras una caída, <b>acumulación</b>. Es una aproximación automática y con retraso, no una señal de compra o venta. Para entenderlo mejor, mira la lección del ciclo del mercado en la <a href="escuela.html" style="color:var(--ac)">Escuela del Hub</a>. Gratis, sin registrarte. Informativo, no es consejo financiero.</div>
 </div>
@@ -52,7 +77,7 @@ var LISTA=[["ANT","Anthropic","IA"],["NVDA","Nvidia","IA"],["AVGO","Broadcom","I
 var FASES=[['acu','Acumulación','#22c55e'],['sub','Subida','#3b82f6'],['dis','Distribución','#f59e0b'],['cai','Caída','#ef4444']];
 var COL={acu:'#22c55e',sub:'#3b82f6',dis:'#f59e0b',cai:'#ef4444'},NOM={acu:'Acumulación',sub:'Subida',dis:'Distribución',cai:'Caída'};
 var $=function(i){return document.getElementById(i)};
-var R={},FIL=null,GRP='Todos',ABIERTO=null,NS='http://www.w3.org/2000/svg';
+var R={},COMP=false,FIL=null,GRP='Todos',ABIERTO=null,NS='http://www.w3.org/2000/svg';
 function fich(s){return 'historico/w_'+s.replace(/[^A-Za-z0-9]+/g,'_')+'.json'}
 function sma(a,n){var o=[],s=0,i;for(i=0;i<a.length;i++){s+=a[i];if(i>=n)s-=a[i-n];o.push(i>=n-1?s/n:null)}return o}
 // fase en cada semana
@@ -78,14 +103,16 @@ function analiza(sym,d){
   var f=fases(c,h,l),m=sma(c,40),n=c.length-1,ult=f[n];if(!ult)return null;
   var mx=Math.max.apply(null,h.slice(-52));
   var sp=[],st=Math.max(1,Math.floor(52/26)),i;for(i=n-52;i<=n;i+=st)if(i>=0)sp.push(c[i]);
-  return{f:ult,dd:c[n]/mx-1,ma:c[n]/m[n]-1,sp:sp,t:b[n][0]};
+  var rg=function(a,z){var t=0,k;for(k=z[0];k<=z[1];k++)t+=(h[k]-l[k])/c[k];return t/(z[1]-z[0]+1)};
+  var comp=n>=52?(rg(0,[n-7,n])/rg(0,[n-51,n])<.7):false;
+  return{c:comp,f:ult,dd:c[n]/mx-1,ma:c[n]/m[n]-1,sp:sp,t:b[n][0]};
 }
 function pie(i,cx,cy,r0,r1,a0,a1){
   var p=function(r,a){return[cx+r*Math.cos(a),cy+r*Math.sin(a)]},A=p(r1,a0),B=p(r1,a1),C=p(r0,a1),D=p(r0,a0);
   return'M'+A[0]+' '+A[1]+'A'+r1+' '+r1+' 0 0 1 '+B[0]+' '+B[1]+'L'+C[0]+' '+C[1]+'A'+r0+' '+r0+' 0 0 0 '+D[0]+' '+D[1]+'Z';
 }
 function S(t,at,tx){var e=document.createElementNS(NS,t),k;for(k in at)e.setAttribute(k,at[k]);if(tx!=null)e.textContent=tx;return e}
-function visibles(){return LISTA.filter(function(x){return R[x[0]]&&(GRP==='Todos'||x[2]===GRP)})}
+function visibles(){return LISTA.filter(function(x){return R[x[0]]&&(GRP==='Todos'||x[2]===GRP)&&(!COMP||R[x[0]].c)})}
 function ring(){
   var s=$('ring');s.textContent='';var v=visibles(),cnt={acu:0,sub:0,dis:0,cai:0};v.forEach(function(x){cnt[R[x[0]].f]++});
   var tot=v.length||1;
@@ -113,7 +140,7 @@ function lista(){
   v.sort(function(a,b){return ord[R[a[0]].f]-ord[R[b[0]].f]||R[a[0]].dd-R[b[0]].dd});
   if(!v.length){c.innerHTML='<div class="sub">'+(Object.keys(R).length?'No hay activos con ese filtro.':'Cargando datos…')+'</div>';return}
   c.innerHTML=v.map(function(x){var r=R[x[0]];
-    return'<div class="row" data-s="'+esc(x[0])+'"><div class="rt"><div class="nm"><b>'+esc(x[1])+'</b><span>'+esc(x[2])+' · desde máximo '+pct(r.dd)+' · vs media 40s '+pct(r.ma)+'</span></div>'+spark(r.sp,COL[r.f])+'<span class="bd" style="background:'+COL[r.f]+'">'+NOM[r.f]+'</span></div>'+(ABIERTO===x[0]?'<div class="det" id="det"></div>':'')+'</div>'}).join('');
+    return'<div class="row'+(ABIERTO===x[0]?' op':'')+'" data-s="'+esc(x[0])+'"><div class="rt"><div class="nm"><b>'+esc(x[1])+'</b><span>'+esc(x[2])+' · desde máximo '+pct(r.dd)+' · vs media 40s '+pct(r.ma)+(r.c?' · <b style="color:#f59e0b;display:inline">⚡ comprimido</b>':'')+'</span></div>'+spark(r.sp,COL[r.f])+'<span class="bd" style="background:'+COL[r.f]+'">'+NOM[r.f]+'</span><span class="ch">›</span></div>'+(ABIERTO===x[0]?'<div class="det" id="det"></div>':'')+'</div>'}).join('');
   Array.prototype.forEach.call(c.querySelectorAll('.row'),function(e){e.onclick=function(){var s=e.getAttribute('data-s');ABIERTO=(ABIERTO===s)?null:s;lista();if(ABIERTO)detalle(ABIERTO)}});
   if(ABIERTO&&$('det'))detalle(ABIERTO);
 }
@@ -139,29 +166,34 @@ function detalle(sym){
   el.innerHTML='<div class="sub">Cargando gráfico…</div>';
   fetch(fich(sym)).then(function(r){return r.json()}).then(function(d){BAR[sym]=d;go(d)}).catch(function(){var e2=$('det');if(e2)e2.innerHTML='<div class="sub">Sin datos para este activo.</div>'});
 }
+function comp(){
+  var n=LISTA.filter(function(x){return R[x[0]]&&R[x[0]].c&&(GRP==='Todos'||x[2]===GRP)}).length;
+  $('cp').innerHTML='<button class="tab'+(COMP?' on':'')+'" id="cpb">⚡ Solo comprimidos ('+n+')</button>';
+  $('cpb').onclick=function(){COMP=!COMP;ABIERTO=null;comp();ring();lista()};
+}
 function grupos(){
   var gs=['Todos'],seen={};LISTA.forEach(function(x){if(!seen[x[2]]){seen[x[2]]=1;gs.push(x[2])}});
   $('gr').innerHTML=gs.map(function(g){return'<button class="tab'+(g===GRP?' on':'')+'" data-g="'+esc(g)+'">'+esc(g)+'</button>'}).join('');
-  Array.prototype.forEach.call($('gr').querySelectorAll('.tab'),function(b){b.onclick=function(){GRP=b.getAttribute('data-g');ABIERTO=null;grupos();ring();lista()}});
+  Array.prototype.forEach.call($('gr').querySelectorAll('.tab'),function(b){b.onclick=function(){GRP=b.getAttribute('data-g');ABIERTO=null;grupos();comp();ring();lista()}});
 }
 // caché local: primera pintura instantánea
-var CK='ad1';
+var CK='ad2';
 try{var g=JSON.parse(localStorage.getItem(CK)||'null');if(g&&g.r)R=g.r}catch(e){}
 function guarda(){try{localStorage.setItem(CK,JSON.stringify({r:R}))}catch(e){}}
 function estado(t){$('est').textContent=t}
 function carga(){
   var cola=LISTA.map(function(x){return x[0]}),hechos=0,ok=0,total=cola.length,act=0;
   function uno(){
-    if(!cola.length){if(act===0){guarda();var u=0;Object.keys(R).forEach(function(k){if(R[k].t>u)u=R[k].t});estado(ok+' de '+total+' activos · datos hasta '+(u?new Date(u*1000).toLocaleDateString('es-ES'):'—'));ring();lista()}return}
+    if(!cola.length){if(act===0){guarda();var u=0;Object.keys(R).forEach(function(k){if(R[k].t>u)u=R[k].t});estado(ok+' de '+total+' activos · datos hasta '+(u?new Date(u*1000).toLocaleDateString('es-ES'):'—'));comp();ring();lista()}return}
     var s=cola.shift();act++;
-    fetch(fich(s)).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(d){var a=analiza(s,d);if(a){R[s]=a;ok++}}).catch(function(){}).then(function(){act--;hechos++;if(hechos%20===0){estado('Actualizando… '+hechos+'/'+total);ring();lista()}uno()});
+    fetch(fich(s)).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(d){var a=analiza(s,d);if(a){R[s]=a;ok++}}).catch(function(){}).then(function(){act--;hechos++;if(hechos%20===0){estado('Actualizando… '+hechos+'/'+total);comp();ring();lista()}uno()});
   }
   for(var k=0;k<8;k++)uno();
 }
 var WEB='https://dashboard482.github.io/dashboard/acumulacion_distribucion.html';
 function abrir(u){try{if(window.Telegram&&Telegram.WebApp&&Telegram.WebApp.openLink)return Telegram.WebApp.openLink(u)}catch(e){}window.open(u,'_blank')}
 $('shx').onclick=function(){abrir('https://twitter.com/intent/tweet?text='+encodeURIComponent('🔄 ¿En qué fase del ciclo está cada activo? Acumulación, subida, distribución o caída\n🆓 Gratis, sin registrarte en nada: solo ganas de enseñar\nHub Financiero 👉 ')+'&url='+encodeURIComponent(WEB))};
-grupos();ring();lista();
+grupos();comp();ring();lista();
 if(Object.keys(R).length)estado('Actualizando…');
 carga();
 })();
