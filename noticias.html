@@ -23,6 +23,9 @@ h1{font-size:16px;margin:0;color:var(--strong);display:flex;align-items:center;g
 .chips{display:flex;gap:6px;margin-top:8px;overflow-x:auto;padding-bottom:2px;align-items:center}
 .chip{flex:none;background:var(--p2);border:1px solid var(--border);color:var(--ink);border-radius:14px;padding:5px 11px;font:inherit;font-size:12px;cursor:pointer}
 .chip.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.chips.fade{-webkit-mask-image:linear-gradient(to right,#000 88%,transparent);mask-image:linear-gradient(to right,#000 88%,transparent)}
+.act .tr{margin-right:auto}
+.hd{display:flex;gap:6px}
 .lb{flex:none;font-size:11px;color:var(--dim);margin:0 2px 0 6px}
 main{max-width:720px;margin:0 auto;padding:4px 14px calc(30px + env(safe-area-inset-bottom,0px))}
 .it{background:var(--panel);border:1px solid var(--border);border-left:3px solid var(--cc,var(--accent));border-radius:8px;padding:10px 12px;margin-bottom:8px}
@@ -50,7 +53,7 @@ details span{display:inline-block;margin:2px 10px 2px 0}
 </head>
 <body>
 <header>
-  <div class="row1"><a href="index.html">← Hub</a><h1><span class="live"></span>Noticias del día</h1><button class="btn" id="rf">Actualizar</button></div>
+  <div class="row1"><a href="index.html">← Hub</a><h1><span class="live"></span>Noticias del día</h1><span class="hd"><button class="btn" id="shx">𝕏</button><button class="btn" id="rf">Actualizar</button></span></div>
   <div id="st">Cargando…</div>
   <input id="q" type="search" placeholder="Buscar en los titulares…" autocomplete="off" enterkeyhint="search">
 </header>
@@ -63,7 +66,7 @@ details span{display:inline-block;margin:2px 10px 2px 0}
   <div id="empty">No hay noticias con ese filtro.</div>
   <button class="btn" id="mas" style="display:none">Ver más noticias</button>
   <details><summary>Estado de las fuentes</summary><div id="srcs"></div></details>
-  <p class="note">Titulares de medios públicos (RSS) y de la API de CryptoCompare. Las noticias de varios medios sobre el mismo hecho se agrupan y salen como «+N medios»: cuantos más medios, más importante. Cada enlace abre la web original. Se actualiza solo cada 2 minutos mientras la pestaña está abierta. Informativo, no es consejo financiero.</p>
+  <p class="note">Titulares de medios públicos (RSS) y de la API de CryptoCompare. Las noticias de varios medios sobre el mismo hecho se agrupan y salen como «+N medios»: cuantos más medios, más importante. Cada enlace abre la web original. Se actualiza solo cada 2 minutos mientras la pestaña está abierta. En «Todo» solo salen titulares de economía, bolsa, cripto, España, seguridad informática y actualidad con impacto económico; en «Mundo» y «Tech» los ves todos. Gratis, sin registrarte. Informativo, no es consejo financiero.</p>
 </main>
 
 <script>
@@ -109,6 +112,20 @@ const SRC=[
  {n:'TechCrunch',c:'tech',rss:'https://techcrunch.com/feed/'}
 ];
 const CATS=[['todo','Todo'],['cripto','Cripto'],['mercados','Bolsa'],['españa','España'],['mundo','Mundo'],['tech','Tech y hackeos']];
+const CATFIX={'El País':'españa'};
+const ES_RX=/(\bespana\b|\bespanol|\bibex|\bsanchez\b|\bfeijoo\b|\bmoncloa\b|banco de espana|\bhacienda\b|elecciones generales|\bcataluna\b|\bspain\b|\bspanish\b)/;
+const catOf=x=>CATFIX[x.s]||x.c;
+const isES=x=>catOf(x)==='españa'||ES_RX.test(fold(x.t));
+const ECON_RX=/(econom|mercado|market|bolsa|stock|inflacion|inflation|\btipos\b|interest rate|\bfed\b|\bbce\b|\becb\b|banco|\bbank|petroleo|\boil\b|\bgold\b|\boro\b|dolar|dollar|\beuro\b|deuda|\bdebt|\bbono|\bbond|arancel|tariff|sancion|sanction|recesion|recession|\bpib\b|\bgdp\b|empleo|\bjobs\b|crisis|guerra|\bwar\b|trump|china|bitcoin|crypto|cripto|\betf|\bipo\b|acciones|\bshares|earnings|beneficios|opec|energia|energy|\bgas\b|elecciones|election|gobierno|government|presupuesto|budget|impuesto|\btax|\bhack|ataque|ransomware|breach|nvidia|apple|tesla|microsoft|google|amazon|\bai\b|inteligencia artificial|\bchip|semiconduct|ucrania|ukraine|rusia|russia|israel|iran|gaza|\bnato\b|\botan\b|\bonu\b|\bun\b)/;
+const SEC=new Set(['BleepingComputer','The Hacker News']);
+const rel=x=>{const c=catOf(x);return c==='cripto'||c==='mercados'||c==='españa'||SEC.has(x.s)||ECON_RX.test(fold(x.t))||ES_RX.test(fold(x.t))};
+const ES_SRC=new Set(['Expansión','Cinco Días','Investing.com','El Economista','El Confidencial','Europa Press','Euronews','El País','CriptoNoticias']);
+const TR={};
+async function traduce(txt){
+  const q=encodeURIComponent(txt.slice(0,450));
+  try{const r=await fetch('https://api.mymemory.translated.net/get?q='+q+'&langpair=en|es');const j=await r.json();const t=j&&j.responseData&&j.responseData.translatedText;if(t&&!/MYMEMORY|QUERY LENGTH/i.test(t))return t}catch(e){}
+  const r2=await fetch('https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl=es&dt=t&q='+q);const j2=await r2.json();return j2[0].map(p=>p[0]).join('');
+}
 const WIN=[[1,'1 h'],[4,'4 h'],[12,'12 h'],[24,'24 h'],[48,'48 h']];
 const IMP=[[1,'Todas'],[2,'2+ medios'],[3,'3+'],[5,'5+']];
 const ORD=[['rec','Recientes'],['top','Top']];
@@ -218,6 +235,11 @@ function compartirX(c){
 }
 
 /* ---------- pintar ---------- */
+function hint(box){
+  const f=()=>box.classList.toggle('fade',box.scrollWidth>box.clientWidth+4&&box.scrollLeft+box.clientWidth<box.scrollWidth-4);
+  if(!box._h){box._h=1;box.addEventListener('scroll',f,{passive:true})}
+  setTimeout(f,0);
+}
 function chips(box,arr,cur,onset){
   box.textContent='';
   arr.forEach(([k,l])=>{const b=el('button','chip'+(cur===k?' on':''),l);b.onclick=()=>{onset(k);S.n=60;save();render()};box.append(b)});
@@ -229,14 +251,15 @@ function render(){
   c3.prepend(el('span','lb','Importancia:'));
   ORD.forEach(([k,l])=>{const b=el('button','chip'+(S.ord===k?' on':''),l);b.onclick=()=>{S.ord=k;save();render()};c3.append(b)});
   c3.insertBefore(el('span','lb','Orden:'),c3.children[1+IMP.length]);
+  [$('c1'),$('c2'),$('c3')].forEach(hint);
   const q=fold($('q').value.trim()),lim=Date.now()-S.h*36e5,now=Date.now();
-  const base=S.items.filter(x=>x.d>=lim&&(S.f==='todo'||x.c===S.f)&&(!q||fold(x.t+' '+x.s).includes(q)));
+  const base=S.items.filter(x=>x.d>=lim&&(S.f==='todo'||(S.f==='españa'?isES(x):catOf(x)===S.f))&&(S.f!=='todo'||rel(x))&&(!q||fold(x.t+' '+x.s).includes(q)));
   let cl=cluster(base).filter(c=>c.srcs.size>=S.imp);
   cl.forEach(c=>{c.d=Math.max.apply(null,c.items.map(i=>i.d))});
   if(S.ord==='top')cl.sort((a,b)=>b.srcs.size-a.srcs.size||b.d-a.d);else cl.sort((a,b)=>b.d-a.d);
   const box=$('list');box.textContent='';
   cl.slice(0,S.n).forEach(c=>{
-    const x=c.rep,n=c.srcs.size,col=COL[x.c]||'#2962ff';
+    const x=c.rep,n=c.srcs.size,col=COL[catOf(x)]||'#2962ff';
     const card=el('div','it'+(n>=4?' top':''));card.style.setProperty('--cc',col);
     const a=el('a','m');a.href=x.u;a.target='_blank';a.rel='noopener noreferrer';
     const m=el('div','meta');
@@ -264,12 +287,27 @@ function render(){
       };
       act.append(b);
     }
+    if(!ES_SRC.has(x.s)){
+      const tb=el('button','tr','🌐 Traducir');
+      const tt=a.querySelector('.tt'),ds=a.querySelector('.ds'),o1=x.t,o2=x.x||'';
+      let on=false;
+      tb.onclick=async()=>{
+        if(on){tt.textContent=o1;if(ds)ds.textContent=o2;tb.textContent='🌐 Traducir';on=false;return}
+        tb.textContent='Traduciendo…';
+        try{
+          if(!TR[x.u])TR[x.u]=[await traduce(o1),o2?await traduce(o2):''];
+          tt.textContent=TR[x.u][0];if(ds)ds.textContent=TR[x.u][1];tb.textContent='🌐 Ver original';on=true;
+        }catch(e){tb.textContent='No se pudo traducir'}
+      };
+      act.append(tb);
+    }
     const sx=el('button','x','𝕏 Compartir');sx.onclick=()=>compartirX(c);act.append(sx);
     card.insertBefore(act,null);
     box.append(card);
     if(more)card.append(more);
   });
-  $('empty').style.display=cl.length?'none':'block';
+  const em=$('empty');em.style.display=cl.length?'none':'block';
+  if(!cl.length){em.textContent='No hay noticias con ese filtro.';if(S.h<24||S.imp>1){const b=el('button','chip','Ampliar a 24 h y todas');b.style.margin='12px auto 0';b.style.display='block';b.onclick=()=>{S.h=24;S.imp=1;save();render()};em.append(b)}}
   $('mas').style.display=cl.length>S.n?'block':'none';
   const names=Object.keys(S.ok),good=names.filter(n=>S.ok[n]).length;
   $('st').textContent=S.t?('Actualizado '+new Date(S.t).toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit'})+' · '+cl.length+(cl.length===1?' noticia · ':' noticias · ')+good+'/'+names.length+' fuentes'):'Sin datos todavía';
@@ -279,6 +317,7 @@ function render(){
 
 $('q').addEventListener('input',()=>{S.n=60;render()});
 $('rf').onclick=load;
+$('shx').onclick=()=>abrir('https://twitter.com/intent/tweet?text='+encodeURIComponent('📰 Noticias del día de bolsa, cripto, economía y España, de más de 30 medios y en directo\n🆓 Gratis, sin registrarte en nada: solo ganas de enseñar\nHub Financiero 👉 ')+'&url='+encodeURIComponent(WEB+'noticias.html'));
 $('mas').onclick=()=>{S.n+=60;render()};
 setInterval(()=>{if(!document.hidden)load()},120000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-S.t>60000)load()});
