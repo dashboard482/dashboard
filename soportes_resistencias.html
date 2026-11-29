@@ -109,13 +109,19 @@ function niveles(b,k,tfk){
   return up.concat(dn);
 }
 function calcula(){
-  var P=PX,all=[],dia=(ST.tf==='d'&&D.d);
+  var P=PX,all=[],dia=(ST.tf==='d'&&D.d),sl=null;
   var base=dia?D.d.b:(D.w&&D.w.b);
   if(base){
-    var N=Math.round(ST.nb[dia?'d':'w']*1.6),sl=base.slice(-Math.max(60,N));
+    var N=Math.round(ST.nb[dia?'d':'w']*1.6);sl=base.slice(-Math.max(60,N));
     sl=sl.map(function(x){return x.slice()});
     if(sl.length)sl[sl.length-1][4]=P;
     all=niveles(sl,dia?4:3,dia?'d':'w');
+  }
+  if(base&&sl&&sl.length>20){
+    var tl=Math.max(atr(sl)*.4,P*.003),mnB=sl[0],mxB=sl[0];
+    sl.forEach(function(q){if(q[3]<mnB[3])mnB=q;if(q[2]>mxB[2])mxB=q});
+    if(!all.some(function(x){return x.p<P})&&mnB[3]<P*.995&&mnB[3]>P*.6)all.push({p:mnB[3],lo:mnB[3]-tl*.3,hi:mnB[3]+tl*.3,n:1,sc:1.5,tf:dia?'d':'w',tol:tl,rec:1,pts:[[mnB[0],mnB[3]]]});
+    if(!all.some(function(x){return x.p>=P})&&mxB[2]>P*1.005&&mxB[2]<P*1.4)all.push({p:mxB[2],lo:mxB[2]-tl*.3,hi:mxB[2]+tl*.3,n:1,sc:1.5,tf:dia?'d':'w',tol:tl,rec:1,pts:[[mxB[0],mxB[2]]]});
   }
   all.forEach(function(x){x.tipo=x.p>=P?'R':'S'});
   all.sort(function(a,b){return b.p-a.p});
@@ -171,21 +177,31 @@ function estado(){
     else{if(!res||x.p<res.p)res=x}
   });
   var tfn=function(x){return x.tf==='w'?'semanal':'diario'};
+  var n=BARS.length,ref=BARS[Math.max(0,n-4)][4],rot=[],lostD=false;
+  NIV.forEach(function(x){
+    if(ref<x.lo&&P>x.hi)rot.push('rompió al alza '+fmt(x.p));
+    if(ref>x.hi&&P<x.lo)rot.push('perdió '+fmt(x.p));
+    if(x===dentro&&ref>x.hi&&P<x.hi)lostD=true;
+    if(x===dentro&&ref<x.lo&&P>x.lo)lostD=true;
+  });
   var h='<b>'+nomAct(ST.sym)+'</b> · '+fmt(P)+(BIN[ST.sym]?'<span class="live '+(LIVE?'on':'off')+'">'+(LIVE?'● EN DIRECTO':'retrasado')+'</span>':'<span class="live off">retrasado</span>')+'<br>';
+  var extra='';
+  var tx=function(x){return x.rec?'nivel reciente, 1 toque':x.n+' toques, '+tfn(x)};
   if(dentro){
-    var tipo=dentro.p>=P?'resistencia':'soporte';
-    h+='📍 En zona de <b>'+tipo+'</b> '+fmt(dentro.p)+' ('+dentro.n+' toques, '+tfn(dentro)+')';
+    var esR=dentro.p>=P;
+    if(lostD&&esR)h+='📍 Justo <b>debajo de la resistencia</b> '+fmt(dentro.p)+' ('+tx(dentro)+'): la perdió hace poco y aún no la recupera';
+    else if(lostD)h+='📍 Justo <b>encima del soporte</b> '+fmt(dentro.p)+' ('+tx(dentro)+'): acaba de superarlo';
+    else h+='📍 En zona de <b>'+(esR?'resistencia':'soporte')+'</b> '+fmt(dentro.p)+' ('+tx(dentro)+')';
+    rot=rot.filter(function(t){return t.indexOf(fmt(dentro.p))<0});
   }else{
     var parts=[];
     if(res)parts.push('resistencia '+fmt(res.p)+' ('+pc(res.p/P-1)+')');
     if(sup)parts.push('soporte '+fmt(sup.p)+' ('+pc(sup.p/P-1)+')');
     var cerca=(res&&res.p/P-1<.015)?'🔴 Cerca de <b>resistencia</b> '+fmt(res.p):((sup&&1-sup.p/P<.015)?'🟢 Cerca de <b>soporte</b> '+fmt(sup.p):null);
-    h+=cerca?cerca+'':('🧭 En tierra de nadie'+(parts.length?': '+parts.join(' · '):''));
+    h+=cerca?cerca:('🧭 En tierra de nadie'+(parts.length?': '+parts.join(' · '):''));
   }
-  // rupturas recientes
-  var n=BARS.length,ref=BARS[Math.max(0,n-4)][4],rot=[];
-  NIV.forEach(function(x){if(ref<x.lo&&P>x.hi)rot.push('rompió al alza '+fmt(x.p));if(ref>x.hi&&P<x.lo)rot.push('perdió '+fmt(x.p));});
-  var extra=rot.length?'⚡ Últimas velas: '+rot.slice(0,2).join(' · '):'';
+  if(rot.length)extra='⚡ Últimas velas: '+rot.slice(0,2).join(' · ');
+  if(NIV.some(function(x){return x.rec}))extra+=(extra?'<br>':'')+'Hay un nivel “reciente”: es el último máximo/mínimo, aún sin confirmar con más toques.';
   if(ST.fallback)extra+=(extra?'<br>':'')+'Aún no hay datos diarios: se muestra el semanal.';
   e.innerHTML=h+(extra?'<small>'+extra+'</small>':'');
 }
@@ -199,7 +215,7 @@ function dibuja(){
   var nb=Math.min(ST.nb[ST.tf],BARS.length),v=BARS.slice(-nb);
   var mn=1e99,mx=-1e99;v.forEach(function(b){if(b[3]<mn)mn=b[3];if(b[2]>mx)mx=b[2]});
   var pad=(mx-mn)*.05;mn-=pad;mx+=pad;
-  var L=6,R=58,T=8,B=22,pw=W-L-R,ph=H-T-B,bw=pw/v.length;
+  var L=6,R=58,T=8,B=22,pw=W-L-R,ph=H-T-B,bw=pw/(v.length+Math.max(4,Math.round(v.length*.07)));
   var Y=function(p){return T+(1-(p-mn)/(mx-mn))*ph};
   // zonas
   var labs=[],t0=v[0][0];
@@ -217,7 +233,7 @@ function dibuja(){
     x.pts.forEach(function(q){if(q[0]<t0)return;var px=L+xi(q[0])*bw+bw/2,py=Y(q[1]);c.beginPath();c.arc(px,py,2.6,0,6.3);c.fill()});
     labs.push({y:yc,t:fmt(x.p),col:col});
   });
-  var yp0=Y(PX);labs.push({y:yp0,t:'',col:'',fix:1});
+  var yp0=Y(PX);labs.forEach(function(l){if(Math.abs(l.y-yp0)<11)l.y=yp0+(l.y>=yp0?12:-12)});labs.push({y:yp0,t:'',col:'',fix:1});
   labs.sort(function(a,b){return a.y-b.y});
   var last=-99,usedY=[];
   labs.forEach(function(l){if(l.fix){usedY.push(l.y);return}if(l.y-last<12)return;last=l.y;usedY.push(l.y);c.fillStyle='rgb('+l.col+')';c.font='bold 10px -apple-system,Segoe UI,sans-serif';c.textBaseline='middle';c.fillText(l.t,W-R+4,l.y)});
@@ -240,7 +256,7 @@ function dibuja(){
 }
 function tabla(){
   var tb=$('tb');if(!NIV.length){tb.innerHTML='<tr><td colspan="5" style="color:var(--dim)">Sin niveles claros.</td></tr>';return}
-  tb.innerHTML=NIV.map(function(x){return'<tr><td><b>'+fmt(x.p)+'</b></td><td><span class="bd" style="background:'+(x.tipo==='R'?'#ef4444':'#22c55e')+'">'+(x.tipo==='R'?'Resistencia':'Soporte')+'</span></td><td class="num">'+x.n+'</td><td class="num">'+pc(x.p/PX-1)+'</td><td>'+(x.tf==='w'?'Semanal':'Diario')+'</td></tr>'}).join('');
+  tb.innerHTML=NIV.map(function(x){return'<tr><td><b>'+fmt(x.p)+'</b></td><td><span class="bd" style="background:'+(x.tipo==='R'?'#ef4444':'#22c55e')+'">'+(x.tipo==='R'?'Resistencia':'Soporte')+'</span></td><td class="num">'+(x.rec?'1 (reciente)':x.n)+'</td><td class="num">'+pc(x.p/PX-1)+'</td><td>'+(x.tf==='w'?'Semanal':'Diario')+'</td></tr>'}).join('');
 }
 // ---- controles ----
 function selector(){
