@@ -60,7 +60,7 @@ details.ex[open] summary::after{content:'▴'}
 <div class="card"><table><thead><tr><th>Nivel</th><th>Tipo</th><th class="num">Toques</th><th class="num">Dist.</th><th>Vela</th></tr></thead><tbody id="tb"></tbody></table></div>
 <details class="ex"><summary>ℹ️ ¿Cómo se calcula y cómo se lee?</summary>
 <div class="it"><u>Soporte</u>: zona por debajo del precio donde este ha frenado o rebotado varias veces. <u>Resistencia</u>: lo mismo, por encima. Son franjas, no líneas exactas. En Semanal se dibujan como marcos anchos; en 4H, Diario y 1H esas zonas semanales aparecen de fondo (botón «Zonas semanales») como referencia general.</div>
-<div class="it"><u>Cómo se detectan</u>: por tres vías, y se muestran como mucho las 4 más fuertes por encima y por debajo del precio (6 en Semanal), más hasta 2 escalones lejanos por lado en las demás. <u>Tiempo</u>: franjas donde el mercado ha pasado más tiempo (cuerpos, cierres y, con menos peso, mechas). <u>Rebote</u>: máximos y mínimos limpios donde el precio se ha dado la vuelta varias veces. <u>Escalón</u>: un tramo lateral y estrecho tras el cual el precio rompió con fuerza; luego suele actuar de soporte o resistencia. Cada vez que el precio vuelve a una zona cuenta como un <u>toque</u>. Si dos vías coinciden, aparece «tiempo + rebote».</div>
+<div class="it"><u>Cómo se detectan</u>: por tres vías, y se muestran como mucho las 4 más fuertes por encima y por debajo del precio (8 en Semanal), más hasta 2 escalones lejanos por lado en las demás. <u>Tiempo</u>: franjas donde el mercado ha pasado más tiempo (cuerpos, cierres y, con menos peso, mechas). <u>Rebote</u>: máximos y mínimos limpios donde el precio se ha dado la vuelta varias veces. <u>Escalón</u>: un tramo lateral y estrecho tras el cual el precio rompió con fuerza; luego suele actuar de soporte o resistencia. Cada vez que el precio vuelve a una zona cuenta como un <u>toque</u>. Si dos vías coinciden, aparece «tiempo + rebote».</div>
 <div class="it"><u>Colores</u>: rojo = resistencia, verde = soporte. Más opaca = más toques. Los niveles se calculan con todo el historial (2 años en diario, 5 en semanal) y no cambian al hacer zoom. Cada línea nace en su primer toque y los puntitos marcan el extremo de cada toque. El botón 1H solo aparece en criptomonedas (velas directas de Binance, unos 40 días). En 4H solo salen niveles de 4 horas, en Diario los diarios y en Semanal los semanales. En 4H los criptos se cargan directos de Binance (unos 6 meses); el resto usa velas de 4H guardadas por el Hub.</div>
 <div class="it"><u>Cartel de arriba</u>: dice si el precio está dentro de una zona, cerca de una o en tierra de nadie, y si ha roto alguna en los últimos días.</div>
 <div class="it"><u>En directo</u>: en criptomonedas el precio se mueve en directo desde Binance. En el resto va con retraso (último dato guardado).</div>
@@ -187,7 +187,7 @@ function niveles(b,k,tfk){
     if(d){if(d.via.indexOf(x.via)<0)d.via+=x.via;return}
     acc.push(x);
   });
-  function lado(l){var N=tfk==='w'?6:4,t=l.slice(0,N),ex=tfk==='w'?[]:l.slice(N).filter(function(x){return x.via.indexOf('B')>=0}).sort(function(x,y){return y.sc-x.sc}).slice(0,2);return t.concat(ex)}
+  function lado(l){var N=tfk==='w'?8:4,t=l.slice(0,N),ex=tfk==='w'?[]:l.slice(N).filter(function(x){return x.via.indexOf('B')>=0}).sort(function(x,y){return y.sc-x.sc}).slice(0,2);return t.concat(ex)}
   var up=lado(acc.filter(function(x){return x.p>=P})),dn=lado(acc.filter(function(x){return x.p<P}));
   return up.concat(dn);
 }
