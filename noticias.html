@@ -115,10 +115,11 @@ const CATS=[['todo','Todo'],['cripto','Cripto'],['mercados','Bolsa'],['españa',
 const CATFIX={'El País':'españa'};
 const ES_RX=/(\bespana\b|\bespanol|\bibex|\bsanchez\b|\bfeijoo\b|\bmoncloa\b|banco de espana|\bhacienda\b|elecciones generales|\bcataluna\b|\bspain\b|\bspanish\b)/;
 const catOf=x=>CATFIX[x.s]||x.c;
-const isES=x=>catOf(x)==='españa'||ES_RX.test(fold(x.t));
+const SPORT_RX=/(futbol|\bliga\b|barca\b|real madrid|champions|golea|\bgoles?\b|baloncesto|\bnba\b|\bnfl\b|tenis|\bf1\b|motogp|formula 1|copa del rey|entrenador|\bbalon|atletico de|messi|cristiano ronaldo|lamine|raphinha|\bsoccer\b|football|premier league|\bnba\b|olimpic)/;
+const isES=x=>{const f=fold(x.t);if(SPORT_RX.test(f))return false;return (catOf(x)==='españa'&&(x.s!=='El País'||ECON_RX.test(f)||ES_RX.test(f)))||ES_RX.test(f)};
 const ECON_RX=/(econom|mercado|market|bolsa|stock|inflacion|inflation|\btipos\b|interest rate|\bfed\b|\bbce\b|\becb\b|banco|\bbank|petroleo|\boil\b|\bgold\b|\boro\b|dolar|dollar|\beuro\b|deuda|\bdebt|\bbono|\bbond|arancel|tariff|sancion|sanction|recesion|recession|\bpib\b|\bgdp\b|empleo|\bjobs\b|crisis|guerra|\bwar\b|trump|china|bitcoin|crypto|cripto|\betf|\bipo\b|acciones|\bshares|earnings|beneficios|opec|energia|energy|\bgas\b|elecciones|election|gobierno|government|presupuesto|budget|impuesto|\btax|\bhack|ataque|ransomware|breach|nvidia|apple|tesla|microsoft|google|amazon|\bai\b|inteligencia artificial|\bchip|semiconduct|ucrania|ukraine|rusia|russia|israel|iran|gaza|\bnato\b|\botan\b|\bonu\b|\bun\b)/;
 const SEC=new Set(['BleepingComputer','The Hacker News']);
-const rel=x=>{const c=catOf(x);return c==='cripto'||c==='mercados'||c==='españa'||SEC.has(x.s)||ECON_RX.test(fold(x.t))||ES_RX.test(fold(x.t))};
+const rel=x=>{const f=fold(x.t);if(SPORT_RX.test(f))return false;const c=catOf(x);if(c==='españa')return isES(x);return c==='cripto'||c==='mercados'||SEC.has(x.s)||ECON_RX.test(f)||ES_RX.test(f)};
 const ES_SRC=new Set(['Expansión','Cinco Días','Investing.com','El Economista','El Confidencial','Europa Press','Euronews','El País','CriptoNoticias']);
 const TR={};
 async function traduce(txt){
