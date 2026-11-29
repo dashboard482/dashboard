@@ -60,7 +60,7 @@ details.ex[open] summary::after{content:'▴'}
 <details class="ex"><summary>ℹ️ ¿Cómo se calcula y cómo se lee?</summary>
 <div class="it"><u>Soporte</u>: zona por debajo del precio donde este ha frenado o rebotado varias veces. <u>Resistencia</u>: lo mismo, por encima. Son franjas, no líneas exactas.</div>
 <div class="it"><u>Cómo se detectan</u>: se buscan los máximos y mínimos locales (picos y valles) y se agrupan los que quedan a una distancia parecida. Cuantos más picos caen en la misma zona, más <u>toques</u> tiene y más fuerte se supone.</div>
-<div class="it"><u>Colores</u>: rojo = resistencia, verde = soporte. Más opaca = más toques. Cada línea nace en su primer toque y los puntitos marcan los picos que la forman. En Diario solo salen niveles diarios y en Semanal solo semanales.</div>
+<div class="it"><u>Colores</u>: rojo = resistencia, verde = soporte. Más opaca = más toques. Los niveles se calculan con todo el historial (2 años en diario, 5 en semanal) y no cambian al hacer zoom. Cada línea nace en su primer toque y los puntitos marcan los picos que la forman. En Diario solo salen niveles diarios y en Semanal solo semanales.</div>
 <div class="it"><u>Cartel de arriba</u>: dice si el precio está dentro de una zona, cerca de una o en tierra de nadie, y si ha roto alguna en los últimos días.</div>
 <div class="it"><u>En directo</u>: en criptomonedas el precio se mueve en directo desde Binance. En el resto va con retraso (último dato guardado).</div>
 <div class="it">Un soporte roto suele convertirse en resistencia, y al revés. Más en la <a href="escuela.html" style="color:var(--ac)">Escuela del Hub</a>. Son zonas aproximadas, no una señal de compra o venta.</div>
@@ -112,14 +112,14 @@ function calcula(){
   var P=PX,all=[],dia=(ST.tf==='d'&&D.d),sl=null;
   var base=dia?D.d.b:(D.w&&D.w.b);
   if(base){
-    var N=Math.round(ST.nb[dia?'d':'w']*1.6);sl=base.slice(-Math.max(60,N));
+    sl=base.slice();
     sl=sl.map(function(x){return x.slice()});
     if(sl.length)sl[sl.length-1][4]=P;
     all=niveles(sl,dia?4:3,dia?'d':'w');
   }
   if(base&&sl&&sl.length>20){
     var tl=Math.max(atr(sl)*.4,P*.003),mnB=sl[0],mxB=sl[0];
-    sl.forEach(function(q){if(q[3]<mnB[3])mnB=q;if(q[2]>mxB[2])mxB=q});
+    var rc=sl.slice(-(dia?160:104));mnB=rc[0];mxB=rc[0];rc.forEach(function(q){if(q[3]<mnB[3])mnB=q;if(q[2]>mxB[2])mxB=q});
     if(!all.some(function(x){return x.p<P})&&mnB[3]<P*.995&&mnB[3]>P*.6)all.push({p:mnB[3],lo:mnB[3]-tl*.3,hi:mnB[3]+tl*.3,n:1,sc:1.5,tf:dia?'d':'w',tol:tl,rec:1,pts:[[mnB[0],mnB[3]]]});
     if(!all.some(function(x){return x.p>=P})&&mxB[2]>P*1.005&&mxB[2]<P*1.4)all.push({p:mxB[2],lo:mxB[2]-tl*.3,hi:mxB[2]+tl*.3,n:1,sc:1.5,tf:dia?'d':'w',tol:tl,rec:1,pts:[[mxB[0],mxB[2]]]});
   }
@@ -214,7 +214,7 @@ function dibuja(){
   if(!BARS.length){return}
   var nb=Math.min(ST.nb[ST.tf],BARS.length),v=BARS.slice(-nb);
   var mn=1e99,mx=-1e99;v.forEach(function(b){if(b[3]<mn)mn=b[3];if(b[2]>mx)mx=b[2]});
-  var pad=(mx-mn)*.05;mn-=pad;mx+=pad;
+  var pad=(mx-mn)*.05,mn0=mn;mn-=pad;mx+=pad;if(mn0>=0&&mn<0)mn=0;
   var L=6,R=58,T=8,B=22,pw=W-L-R,ph=H-T-B,bw=pw/(v.length+Math.max(4,Math.round(v.length*.07)));
   var Y=function(p){return T+(1-(p-mn)/(mx-mn))*ph};
   // zonas
@@ -280,8 +280,8 @@ function selector(){
 function tabs(){$('tD').className='tab'+(ST.tf==='d'?' on':'');$('tW').className='tab'+(ST.tf==='w'?' on':'')}
 $('tD').onclick=function(){ST.tf='d';guarda();tabs();actual()};
 $('tW').onclick=function(){ST.tf='w';guarda();tabs();actual()};
-$('zi').onclick=function(){ST.nb[ST.tf]=Math.max(30,Math.round(ST.nb[ST.tf]/1.4));calcula();estado();dibuja();tabla()};
-$('zo').onclick=function(){ST.nb[ST.tf]=Math.min(480,Math.round(ST.nb[ST.tf]*1.4));calcula();estado();dibuja();tabla()};
+$('zi').onclick=function(){ST.nb[ST.tf]=Math.max(30,Math.round(ST.nb[ST.tf]/1.4));dibuja()};
+$('zo').onclick=function(){ST.nb[ST.tf]=Math.min(480,Math.round(ST.nb[ST.tf]*1.4));dibuja()};
 window.addEventListener('resize',function(){dibuja()});
 var WEB='https://dashboard482.github.io/dashboard/soportes_resistencias.html';
 function abrir(u){try{if(window.Telegram&&Telegram.WebApp&&Telegram.WebApp.openLink)return Telegram.WebApp.openLink(u)}catch(e){}window.open(u,'_blank')}
