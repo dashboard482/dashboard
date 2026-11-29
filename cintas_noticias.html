@@ -16,7 +16,9 @@ header{display:flex;align-items:center;justify-content:space-between;gap:8px;pad
 .live{width:8px;height:8px;border-radius:50%;background:#10b981;box-shadow:0 0 6px #10b981}
 .tools{display:flex;align-items:center;justify-content:space-between;margin:10px 0 0;font-size:11px;color:var(--dim)}
 .gt{display:flex;align-items:center;gap:10px;margin:22px 0 8px;font-size:12px;font-weight:700;color:var(--dim);text-transform:uppercase;letter-spacing:.06em}
-.gt:after{content:"";flex:1;height:1px;background:var(--bd)}
+.gt:after{content:"";flex:1;height:1px;background:var(--bd);order:1}
+.gt .tbtn{order:2;font:inherit;font-size:11px;font-weight:700;text-transform:none;letter-spacing:0;color:var(--st);background:var(--p2);border:1px solid var(--bd);border-radius:8px;padding:3px 9px}
+.gt .tbtn.on{background:#2962ff;border-color:#2962ff;color:#fff}
 .cinta{overflow:hidden;white-space:nowrap;background:var(--pn);border:1px solid var(--bd);border-radius:12px;height:58px;display:flex;align-items:center}
 .cinta .tr{display:inline-flex;flex:none;animation:mv var(--dur,120s) linear infinite}
 .cinta.pausa .tr{animation-play-state:paused}
@@ -31,14 +33,14 @@ header{display:flex;align-items:center;justify-content:space-between;gap:8px;pad
 <header><a class="btn" href="index.html">← Hub</a><div class="mid"><span class="live"></span>Cintas de noticias</div><button class="btn x" id="shx" type="button">𝕏 Compartir</button></header>
 <div class="tools"><span id="st">cargando…</span><button class="btn" id="rf" type="button">↻</button></div>
 <div id="cs"></div>
-<div class="foot">Titulares de unas 30 fuentes (RSS vía rss2json y CryptoCompare), los mismos de «Última hora en directo». Mantén pulsada una cinta para pararla; toca un titular para abrir la noticia. Las fuentes 🏛️ oficiales publican poco, por eso se muestran hasta 3 días. Informativo, no es consejo financiero.</div>
+<div class="foot">Titulares de unas 40 fuentes, los mismos de «Noticias en directo». «🌐 Traducir» pasa a español las cintas en inglés (traducción automática). Mantén pulsada una cinta para pararla; toca un titular para abrir la noticia. Las fuentes 🏛️ oficiales publican poco, por eso se muestran hasta 3 días. Informativo, no es consejo financiero.</div>
 </div>
 <script src="telegram.js" defer></script>
 <script>
 (function(){
 'use strict';
 const $=id=>document.getElementById(id);
-const KEY='nd.v2';
+const KEY='cn.v2';
 const COL={cripto:'#f7a600',mercados:'#2196f3','españa':'#ef5350',mundo:'#e11d48','tecnología':'#8b5cf6',oficial:'#10b981'};
 const SRC=[
  {n:'Cointelegraph',c:'cripto',rss:'https://cointelegraph.com/rss'},
@@ -47,13 +49,11 @@ const SRC=[
  {n:'Bitcoin Magazine',c:'cripto',rss:'https://bitcoinmagazine.com/feed'},
  {n:'BeInCrypto',c:'cripto',rss:'https://beincrypto.com/feed/'},
  {n:'CriptoNoticias',c:'cripto',rss:'https://www.criptonoticias.com/feed/'},
- {n:'CryptoCompare',c:'cripto',cc:true},
  {n:'Yahoo Finance',c:'mercados',rss:'https://finance.yahoo.com/news/rssindex'},
  {n:'CNBC',c:'mercados',rss:'https://www.cnbc.com/id/10000664/device/rss/rss.html'},
  {n:'Expansión',c:'españa',rss:'https://e00-expansion.uecdn.es/rss/mercados.xml'},
  {n:'Cinco Días',c:'españa',rss:'https://feeds.elpais.com/mrss-s/pages/ep/site/cincodias.elpais.com/portada'},
  {n:'Investing.com',c:'españa',rss:'https://es.investing.com/rss/news.rss'},
- {n:'CNN',c:'mundo',rss:'http://rss.cnn.com/rss/edition.rss'},
  {n:'BBC',c:'mundo',rss:'https://feeds.bbci.co.uk/news/rss.xml'},
  {n:'Al Jazeera',c:'mundo',rss:'https://www.aljazeera.com/xml/rss/all.xml'},
  {n:'El País',c:'mundo',rss:'https://feeds.elpais.com/mrss-s/pages/ep/site/elpais.com/portada'},
@@ -67,8 +67,19 @@ const SRC=[
  {n:'WSJ Mercados',c:'mercados',rss:'https://feeds.a.dj.com/rss/RSSMarketsMain.xml'},
  {n:'Bloomberg',c:'mercados',rss:'https://feeds.bloomberg.com/markets/news.rss'},
  {n:'The Guardian',c:'mercados',rss:'https://www.theguardian.com/business/rss'},
- {n:'El Economista',c:'españa',rss:'https://www.eleconomista.es/rss/rss-mercados.php'},
  {n:'Europa Press',c:'españa',rss:'https://www.europapress.es/rss/rss.aspx?ch=69'},
+ {n:'Bitcoinist',c:'cripto',rss:'https://bitcoinist.com/feed/'},
+ {n:'CNBC Top',c:'mercados',rss:'https://www.cnbc.com/id/100003114/device/rss/rss.html'},
+ {n:'Financial Times',c:'mercados',rss:'https://www.ft.com/rss/home'},
+ {n:'Seeking Alpha',c:'mercados',rss:'https://seekingalpha.com/market_currents.xml'},
+ {n:'OilPrice',c:'mercados',rss:'https://oilprice.com/rss/main'},
+ {n:'El Confidencial',c:'españa',rss:'https://rss.elconfidencial.com/economia/'},
+ {n:'El Mundo',c:'españa',rss:'https://e00-elmundo.uecdn.es/elmundo/rss/economia.xml'},
+ {n:'La Vanguardia',c:'españa',rss:'https://www.lavanguardia.com/rss/economia.xml'},
+ {n:'20minutos',c:'españa',rss:'https://www.20minutos.es/rss/economia/'},
+ {n:'NPR',c:'mundo',rss:'https://feeds.npr.org/1001/rss.xml'},
+ {n:'Euronews',c:'mundo',rss:'https://es.euronews.com/rss'},
+ {n:'TechCrunch',c:'tecnología',rss:'https://techcrunch.com/feed/'},
  {n:'🏛️ Casa Blanca',c:'oficial',rss:'https://www.whitehouse.gov/presidential-actions/feed/'},
  {n:'🏛️ Casa Blanca',c:'oficial',rss:'https://www.whitehouse.gov/briefings-statements/feed/'},
  {n:'🏛️ Reserva Federal',c:'oficial',rss:'https://www.federalreserve.gov/feeds/press_all.xml'},
@@ -78,21 +89,64 @@ const SRC=[
 const CINTAS=[['mundo','Última hora · mundo'],['cripto','Cripto'],['mercados','Mercados'],['españa','España'],['tecnología','Tech y hackeos'],['oficial','🏛️ Oficial · Casa Blanca, Fed, BCE, SEC']];
 let S={items:[],t:0};
 try{const r=JSON.parse(localStorage.getItem(KEY)||'null');if(r&&Array.isArray(r.items)){S.items=r.items;S.t=r.t||0}}catch(e){}
+const TRON={},TRC={};
+const ES_SRC=new Set(['Expansión','Cinco Días','Investing.com','El Confidencial','Europa Press','El Mundo','La Vanguardia','20minutos','Euronews','El País','CriptoNoticias','Cointelegraph ES']);
+const esES=x=>ES_SRC.has(x.s);
 const plain=h=>{try{return (new DOMParser().parseFromString(h||'','text/html').body.textContent||'').replace(/\s+/g,' ').trim()}catch(e){return ''}};
 const ago=t=>{const m=Math.max(0,Math.round((Date.now()-t)/6e4));return m<1?'ahora':m<60?m+' min':m<1440?Math.round(m/60)+' h':Math.round(m/1440)+' d'};
 const fold=s=>s.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
 const okUrl=u=>/^https?:\/\//i.test(u||'');
-async function viaRss(s){
+function firstOk(ps){return new Promise((res,rej)=>{let f=0;ps.forEach(p=>p.then(res,()=>{if(++f===ps.length)rej(new Error('x'))}))})}
+function tget(u){
+  const ac=new AbortController(),to=setTimeout(()=>ac.abort(),9000);
+  return fetch(u,{cache:'no-store',signal:ac.signal}).then(r=>{if(!r.ok)throw 0;return r.text()}).finally(()=>clearTimeout(to));
+}
+function txtFeed(U){
+  const urls=[U,'https://corsproxy.io/?'+encodeURIComponent(U),'https://api.allorigins.win/raw?url='+encodeURIComponent(U)];
+  return firstOk(urls.map(u=>tget(u).then(t=>{if(!/<(rss|feed|rdf)/i.test(t.slice(0,3000)))throw 0;return t})));
+}
+function g(n,tags){for(const t of tags){const e=n.getElementsByTagName(t)[0];if(e&&e.textContent.trim())return e.textContent.trim()}return ''}
+function parseXml(t,s){
+  const d=new DOMParser().parseFromString(t,'text/xml');
+  if(d.querySelector('parsererror'))throw new Error('xml');
+  const out=[];
+  d.querySelectorAll('item, entry').forEach(n=>{
+    let u='';
+    const la=n.querySelector('link[rel=alternate]')||n.querySelector('link[href]');
+    if(la&&la.getAttribute('href'))u=la.getAttribute('href');else u=g(n,['link']);
+    if(!u){const gu=n.getElementsByTagName('guid')[0];if(gu&&/^https?:/i.test(gu.textContent))u=gu.textContent.trim()}
+    out.push({s:s.n,c:s.c,t:plain(g(n,['title'])),u:u,d:Date.parse(g(n,['pubDate','published','updated','dc:date','date'])),x:'',i:''});
+  });
+  if(!out.length)throw new Error('vacio');
+  return out.slice(0,30);
+}
+async function viaRss2json(s){
   const r=await fetch('https://api.rss2json.com/v1/api.json?rss_url='+encodeURIComponent(s.rss));
   const j=await r.json();
   if(j.status!=='ok'||!Array.isArray(j.items))throw 0;
   return j.items.map(i=>({s:s.n,c:s.c,t:plain(i.title),u:i.link,d:Date.parse(String(i.pubDate).replace(' ','T')+'Z'),x:'',i:''}));
 }
-async function viaCC(s){
-  const r=await fetch('https://min-api.cryptocompare.com/data/v2/news/?lang=EN');
-  const j=await r.json();
-  if(!Array.isArray(j.Data))throw 0;
-  return j.Data.map(i=>({s:(i.source_info&&i.source_info.name)||i.source||s.n,c:s.c,t:plain(i.title),u:i.url,d:(i.published_on||0)*1000,x:'',i:''}));
+async function viaRss(s){
+  try{return parseXml(await txtFeed(s.rss),s)}catch(e){return viaRss2json(s)}
+}
+// traducción por lotes (un titular por línea)
+async function traduceLote(arr){
+  const q=encodeURIComponent(arr.join('\n'));
+  const r=await fetch('https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl=es&dt=t&q='+q);
+  const j=await r.json();const out=j[0].map(p=>p[0]).join('').split('\n');
+  if(out.length!==arr.length)throw 0;return out;
+}
+async function traduce1(t){
+  try{const r=await fetch('https://api.mymemory.translated.net/get?q='+encodeURIComponent(t.slice(0,450))+'&langpair=en|es');const j=await r.json();const o=j&&j.responseData&&j.responseData.translatedText;if(o&&!/MYMEMORY|QUERY LENGTH/i.test(o))return o}catch(e){}
+  return t;
+}
+async function traduceCinta(k){
+  const need=[...new Set(S.items.filter(x=>x.c===k&&!esES(x)&&!TRC[x.t]).map(x=>x.t))].slice(0,60);
+  for(let i=0;i<need.length;i+=12){
+    const ch=need.slice(i,i+12);
+    try{(await traduceLote(ch)).forEach((o,j)=>{TRC[ch[j]]=o})}
+    catch(e){for(const t of ch)TRC[t]=await traduce1(t)}
+  }
 }
 function el(tag,cls,txt){const e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e}
 function pinta(){
@@ -101,17 +155,22 @@ function pinta(){
   CINTAS.forEach(([k,lab])=>{
     const lim=now-(k==='oficial'?3:1)*864e5;
     const list=S.items.filter(x=>x.c===k&&x.d>=lim).sort((a,b)=>b.d-a.d).slice(0,24);
-    box.append(el('div','gt',lab));
+    const gt=el('div','gt');gt.append(el('span',null,lab));
+    const hayEN=S.items.some(x=>x.c===k&&!esES(x));
+    if(hayEN){const tb=el('button','tbtn'+(TRON[k]?' on':''),TRON[k]?'Ver original':'🌐 Traducir');tb.type='button';
+      tb.onclick=async()=>{if(TRON[k]){TRON[k]=false;pinta();return}TRON[k]=true;tb.textContent='Traduciendo…';tb.disabled=true;try{await traduceCinta(k)}catch(e){}pinta()};
+      gt.append(tb)}
+    box.append(gt);
     const c=el('div','cinta');
     if(!list.length){c.append(el('div','vacia',S.t?'Sin titulares recientes de esta fuente ahora mismo':'Cargando…'));box.append(c);return}
     const tr=el('div','tr');
     for(let n=0;n<2;n++)list.forEach(x=>{
       const a=el('a','it');a.href=x.u;a.target='_blank';a.rel='noopener noreferrer';a.style.setProperty('--c',COL[k]);
-      a.append(el('b',null,x.s),document.createTextNode(x.t),el('i',null,ago(x.d)));
+      const tx=(TRON[k]&&TRC[x.t])||x.t;a.append(el('b',null,x.s),document.createTextNode(tx),el('i',null,ago(x.d)));
       tr.append(a);
     });
-    const chars=list.reduce((s,x)=>s+x.t.length+x.s.length+14,0);
-    tr.style.setProperty('--dur',Math.max(35,Math.round(chars*0.21))+'s');
+    const chars=list.reduce((s,x)=>s+((TRON[k]&&TRC[x.t])||x.t).length+x.s.length+14,0);
+    tr.style.setProperty('--dur',Math.max(30,Math.round(chars*0.17))+'s');
     c.append(tr);
     const on=()=>c.classList.add('pausa'),off=()=>c.classList.remove('pausa');
     c.addEventListener('touchstart',on,{passive:true});c.addEventListener('touchend',off);c.addEventListener('touchcancel',off);
@@ -121,26 +180,31 @@ function pinta(){
   $('st').textContent=S.t?('Actualizado '+new Date(S.t).toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit'})):'cargando…';
 }
 async function load(force){
-  if(!force&&S.t&&Date.now()-S.t<150000){pinta();return}
+  if(!force&&S.t&&Date.now()-S.t<45000){pinta();return}
   $('rf').disabled=true;$('st').textContent='actualizando…';
-  const res=await Promise.allSettled(SRC.map(s=>s.cc?viaCC(s):viaRss(s)));
+  const res=await Promise.allSettled(SRC.map(s=>viaRss(s)));
   const all=[];res.forEach(r=>{if(r.status==='fulfilled')r.value.forEach(x=>all.push(x))});
-  const uniq=[],seen=new Set();
-  all.filter(x=>x.t&&okUrl(x.u)&&isFinite(x.d)&&x.d<=Date.now()+36e5).sort((a,b)=>b.d-a.d).forEach(x=>{
-    const k=fold(x.t).slice(0,70);if(seen.has(k))return;seen.add(k);uniq.push(x);
+  const now=Date.now(),lim=now-3*864e5;
+  const byU=new Map();
+  S.items.concat(all).forEach(x=>{if(x&&x.t&&okUrl(x.u)&&isFinite(x.d)&&x.d<=now+36e5&&x.d>=lim)byU.set(x.u,x)});
+  const uniq=[],seen=new Set(),cnt={};
+  [...byU.values()].sort((a,b)=>b.d-a.d).forEach(x=>{
+    const k=fold(x.t).slice(0,70);if(seen.has(k))return;seen.add(k);
+    cnt[x.c]=(cnt[x.c]||0)+1;if(cnt[x.c]>40)return;uniq.push(x);
   });
   if(uniq.length){
-    S.items=uniq;S.t=Date.now();
-    try{const o=JSON.parse(localStorage.getItem(KEY)||'{}');localStorage.setItem(KEY,JSON.stringify({items:uniq.slice(0,160),t:S.t,f:o.f||'todo',seen:o.seen||0}))}catch(e){}
+    S.items=uniq;S.t=now;
+    try{localStorage.setItem(KEY,JSON.stringify({items:uniq,t:S.t}))}catch(e){}
   }
   pinta();$('rf').disabled=false;
+  Object.keys(TRON).filter(k=>TRON[k]).forEach(k=>traduceCinta(k).then(pinta).catch(()=>{}));
 }
 const WEB='https://dashboard482.github.io/dashboard/cintas_noticias.html';
 function abrir(u){try{if(window.Telegram&&Telegram.WebApp&&Telegram.WebApp.openLink)return Telegram.WebApp.openLink(u)}catch(e){}window.open(u,'_blank')}
-$('shx').onclick=()=>abrir('https://twitter.com/intent/tweet?text='+encodeURIComponent('📡 Cintas de noticias en directo: última hora, cripto, mercados y fuentes oficiales\nHub Financiero 👉 ')+'&url='+encodeURIComponent(WEB));
+$('shx').onclick=()=>abrir('https://twitter.com/intent/tweet?text='+encodeURIComponent('📡 Cintas de noticias en directo: última hora, cripto, mercados y fuentes oficiales\n🆓 Gratis, sin registrarte en nada: solo ganas de enseñar\nHub Financiero 👉 ')+'&url='+encodeURIComponent(WEB));
 $('rf').onclick=()=>load(true);
 pinta();load(false);
-setInterval(()=>{if(!document.hidden)load(false);else{}},60000);
+setInterval(()=>{if(!document.hidden)load(false)},60000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)load(false)});
 })();
 </script></body></html>
