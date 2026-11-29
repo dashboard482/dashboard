@@ -114,7 +114,7 @@ function nivDens(b,k,tfk){
     while(i1<nb&&S[i1+1]>=th&&i1-q.i<40)i1++;
     var cen=0,ws=0;for(j=i0;j<=i1;j++){cen+=(lo0+(j+.5)*bw)*S[j];ws+=S[j]}cen/=ws;
     if(out.some(function(z){return Math.abs(z.p-cen)<sep}))return;
-    var hw=Math.max(bw*1.5,Math.min((i1-i0+1)*bw/2,Math.max(a*.6,P*.005)));
+    var hw=Math.max(bw*1.5,Math.min((i1-i0+1)*bw/2,Math.max(a*(tfk==='w'?.3:.6),P*(tfk==='w'?.0025:.005))));
     var zl=cen-hw,zh=cen+hw,vis=[],ep=null,gap=9,R=cen>=P;
     for(i=0;i<n;i++){
       if(b[i][2]>=zl&&b[i][3]<=zh){
@@ -169,7 +169,7 @@ function nivBase(b,k,tfk){
     if(mv<m*3)continue;
     var p=sc/L;
     if(p<P*rango(tfk)[0]||p>P*rango(tfk)[1])continue;
-    res.push({p:p,lo:p-Math.max(tol*.45,m*.35),hi:p+Math.max(tol*.45,m*.35),n:1,sc:3+Math.min(3,mv/m/3),tf:tfk,tol:tol,via:'B',pts:[[b[i][0],p],[b[e-1][0],p]]});
+    res.push({p:p,lo:p-Math.max(tol*.45,m*.35)*(tfk==='w'?.5:1),hi:p+Math.max(tol*.45,m*.35)*(tfk==='w'?.5:1),n:1,sc:3+Math.min(3,mv/m/3),tf:tfk,tol:tol,via:'B',pts:[[b[i][0],p],[b[e-1][0],p]]});
     used=i+L;
   }
   res.sort(function(x,y){return y.sc-x.sc});
@@ -183,11 +183,11 @@ function niveles(b,k,tfk){
   cand.sort(function(x,y){return y.rk-x.rk});
   var acc=[];
   cand.forEach(function(x){
-    var d=acc.filter(function(z){return Math.abs(z.p-x.p)<sep})[0];
+    var d=acc.filter(function(z){return Math.abs(z.p-x.p)<(tfk==='w'?Math.min(z.p,x.p)*.08:sep)})[0];
     if(d){if(d.via.indexOf(x.via)<0)d.via+=x.via;return}
     acc.push(x);
   });
-  function lado(l){var N=tfk==='w'?5:4,t=l.slice(0,N),ex=l.slice(N).filter(function(x){return x.via.indexOf('B')>=0}).sort(function(x,y){return y.sc-x.sc}).slice(0,2);return t.concat(ex)}
+  function lado(l){var N=4,t=l.slice(0,N),ex=tfk==='w'?[]:l.slice(N).filter(function(x){return x.via.indexOf('B')>=0}).sort(function(x,y){return y.sc-x.sc}).slice(0,2);return t.concat(ex)}
   var up=lado(acc.filter(function(x){return x.p>=P})),dn=lado(acc.filter(function(x){return x.p<P}));
   return up.concat(dn);
 }
