@@ -96,12 +96,12 @@ function fases(c,h,l){
     else if(pr!=null&&pr<-.03)f.push('acu');
     else f.push(pos>=.5?'dis':'acu');
   }
-  // suavizado: una fase nueva solo cuenta si dura al menos 4 semanas
+  // suavizado: una fase nueva solo cuenta si dura al menos 4 semanas (2 si es la más reciente)
   var i0=0,prev=null;
   while(i0<n){
     var j0=i0;while(j0+1<n&&f[j0+1]===f[i0])j0++;
     if(f[i0]===null){i0=j0+1;continue}
-    if(j0-i0+1<4&&prev!==null){for(var q=i0;q<=j0;q++)f[q]=prev}
+    if(j0-i0+1<(j0===n-1?2:4)&&prev!==null){for(var q=i0;q<=j0;q++)f[q]=prev}
     else prev=f[i0];
     i0=j0+1;
   }
@@ -190,7 +190,7 @@ function grupos(){
   Array.prototype.forEach.call($('gr').querySelectorAll('.tab'),function(b){b.onclick=function(){GRP=b.getAttribute('data-g');ABIERTO=null;grupos();comp();ring();lista()}});
 }
 // caché local: primera pintura instantánea
-var CK='ad5';
+var CK='ad6';
 try{var g=JSON.parse(localStorage.getItem(CK)||'null');if(g&&g.r)R=g.r}catch(e){}
 function guarda(){try{localStorage.setItem(CK,JSON.stringify({r:R}))}catch(e){}}
 function estado(t){$('est').textContent=t}
