@@ -14,8 +14,8 @@ header{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .btn.x{background:#000;color:#fff;border-color:#333}
 h1{font-size:18px;margin:14px 0 4px;color:var(--st)}
 .sub{font-size:12.5px;color:var(--dim);line-height:1.55}
-.ctl{display:flex;gap:8px;margin-top:12px;align-items:center;flex-wrap:wrap}
-.sel{font:inherit;font-size:14px;font-weight:600;background:var(--p2);color:var(--st);border:1px solid var(--bd);border-radius:10px;padding:9px 10px;flex:1;min-width:150px;text-align:left;cursor:pointer;display:flex;justify-content:space-between}
+.ctl{display:flex;gap:6px;margin-top:12px;align-items:center;flex-wrap:wrap}
+.sel{font:inherit;font-size:14px;font-weight:600;background:var(--p2);color:var(--st);border:1px solid var(--bd);border-radius:10px;padding:9px 10px;flex:1;min-width:100px;text-align:left;cursor:pointer;display:flex;justify-content:space-between}
 .sel::after{content:'▾';color:var(--dim)}
 #pk{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:50;display:none;align-items:flex-start;justify-content:center;padding:calc(10px + env(safe-area-inset-top,0px) + var(--tgtop,0px)) 10px 10px}
 #pk.on{display:flex}
@@ -25,7 +25,7 @@ h1{font-size:18px;margin:14px 0 4px;color:var(--st)}
 #pl .g{font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.05em;color:var(--dim);padding:8px 12px 4px}
 #pl .o{padding:11px 14px;border-top:1px solid var(--bd);font-size:14px;color:var(--st);cursor:pointer}
 #pl .o:active{background:var(--p2)}
-.tab{flex:none;font:inherit;font-size:13px;font-weight:700;border:1px solid var(--bd);background:var(--p2);color:var(--ink);border-radius:16px;padding:7px 13px;cursor:pointer}
+.tab{flex:none;font:inherit;font-size:13px;font-weight:700;border:1px solid var(--bd);background:var(--p2);color:var(--ink);border-radius:16px;padding:7px 10px;cursor:pointer}
 .tab.on{background:var(--ac);border-color:var(--ac);color:#fff}
 .card{background:var(--pn);border:1px solid var(--bd);border-radius:12px;padding:12px;margin-top:12px}
 #est{font-size:14.5px;line-height:1.5;color:var(--st);font-weight:600}
@@ -52,15 +52,15 @@ details.ex[open] summary::after{content:'▴'}
 <div class="wrap">
 <header><a class="btn" href="index.html">← Hub</a><button class="btn x" id="shx" type="button">𝕏 Compartir</button></header>
 <h1>🧱 Soportes y resistencias</h1>
-<div class="sub">Las zonas donde el precio ha frenado o rebotado varias veces, en velas semanales y diarias, y dónde está el precio ahora respecto a ellas.</div>
-<div class="ctl"><button class="sel" id="actb" type="button"></button><button class="tab" id="tD">Diario</button><button class="tab" id="tW">Semanal</button></div>
+<div class="sub">Las zonas donde el precio ha frenado o rebotado varias veces, en velas semanales, diarias y de 4 horas, y dónde está el precio ahora respecto a ellas.</div>
+<div class="ctl"><button class="sel" id="actb" type="button"></button><button class="tab" id="tH">4H</button><button class="tab" id="tD">Diario</button><button class="tab" id="tW">Semanal</button></div>
 <div class="card"><div id="est">Cargando…</div></div>
 <div class="card"><canvas id="cv" height="360"></canvas><div class="zm"><span id="rg"></span><button class="btn" id="zo">−</button><button class="btn" id="zi">+</button></div></div>
 <div class="card"><table><thead><tr><th>Nivel</th><th>Tipo</th><th class="num">Toques</th><th class="num">Dist.</th><th>Vela</th></tr></thead><tbody id="tb"></tbody></table></div>
 <details class="ex"><summary>ℹ️ ¿Cómo se calcula y cómo se lee?</summary>
 <div class="it"><u>Soporte</u>: zona por debajo del precio donde este ha frenado o rebotado varias veces. <u>Resistencia</u>: lo mismo, por encima. Son franjas, no líneas exactas.</div>
 <div class="it"><u>Cómo se detectan</u>: se buscan los máximos y mínimos locales (picos y valles) y se agrupan los que quedan a una distancia parecida. Cuantos más picos caen en la misma zona, más <u>toques</u> tiene y más fuerte se supone.</div>
-<div class="it"><u>Colores</u>: rojo = resistencia, verde = soporte. Más opaca = más toques. Los niveles se calculan con todo el historial (2 años en diario, 5 en semanal) y no cambian al hacer zoom. Cada línea nace en su primer toque y los puntitos marcan los picos que la forman. En Diario solo salen niveles diarios y en Semanal solo semanales.</div>
+<div class="it"><u>Colores</u>: rojo = resistencia, verde = soporte. Más opaca = más toques. Los niveles se calculan con todo el historial (2 años en diario, 5 en semanal) y no cambian al hacer zoom. Cada línea nace en su primer toque y los puntitos marcan los picos que la forman. En 4H solo salen niveles de 4 horas, en Diario los diarios y en Semanal los semanales. En 4H los criptos se cargan directos de Binance (unos 6 meses); el resto usa velas de 4H guardadas por el Hub.</div>
 <div class="it"><u>Cartel de arriba</u>: dice si el precio está dentro de una zona, cerca de una o en tierra de nadie, y si ha roto alguna en los últimos días.</div>
 <div class="it"><u>En directo</u>: en criptomonedas el precio se mueve en directo desde Binance. En el resto va con retraso (último dato guardado).</div>
 <div class="it">Un soporte roto suele convertirse en resistencia, y al revés. Más en la <a href="escuela.html" style="color:var(--ac)">Escuela del Hub</a>. Son zonas aproximadas, no una señal de compra o venta.</div>
@@ -75,10 +75,10 @@ details.ex[open] summary::after{content:'▴'}
 var LISTA=[["ANT","Anthropic","IA"],["NVDA","Nvidia","IA"],["AVGO","Broadcom","IA"],["PLTR","Palantir","IA"],["AMD","AMD","IA"],["TSM","TSMC","IA"],["ARM","Arm Holdings","IA"],["SMCI","Super Micro","IA"],["CRWV","CoreWeave","IA"],["MU","Micron","IA"],["QCOM","Qualcomm","IA"],["INTC","Intel","IA"],["ASML","ASML","IA"],["AMAT","Applied Materials","IA"],["LRCX","Lam Research","IA"],["MRVL","Marvell","IA"],["DELL","Dell","IA"],["SNOW","Snowflake","IA"],["ORCL","Oracle","IA"],["CRM","Salesforce","IA"],["NOW","ServiceNow","IA"],["ADBE","Adobe","IA"],["PANW","Palo Alto","IA"],["CRWD","CrowdStrike","IA"],["DDOG","Datadog","IA"],["AAPL","Apple","Big Tech"],["MSFT","Microsoft","Big Tech"],["AMZN","Amazon","Big Tech"],["GOOGL","Alphabet","Big Tech"],["META","Meta","Big Tech"],["TSLA","Tesla","Big Tech"],["NFLX","Netflix","Big Tech"],["CSCO","Cisco","Big Tech"],["IBM","IBM","Big Tech"],["SPCX","SpaceX","Innovación"],["RKLB","Rocket Lab","Innovación"],["IONQ","IonQ","Innovación"],["MP","MP Materials","Innovación"],["RBLX","Roblox","Innovación"],["RDDT","Reddit","Innovación"],["SHOP","Shopify","Innovación"],["SPOT","Spotify","Innovación"],["ABNB","Airbnb","Innovación"],["UBER","Uber","Innovación"],["COIN","Coinbase","Cripto en bolsa"],["MSTR","Strategy (MSTR)","Cripto en bolsa"],["MARA","Marathon Digital","Cripto en bolsa"],["CRCL","Circle","Cripto en bolsa"],["HOOD","Robinhood","Cripto en bolsa"],["PURR","Hyperliquid Strategies (PURR)","Cripto en bolsa"],["IBIT","Bitcoin ETF (IBIT)","Cripto en bolsa"],["BTC-USD","Bitcoin","Cripto"],["ETH-USD","Ethereum","Cripto"],["SOL-USD","Solana","Cripto"],["BNB-USD","BNB","Cripto"],["XRP-USD","XRP","Cripto"],["ADA-USD","Cardano","Cripto"],["AVAX-USD","Avalanche","Cripto"],["LINK-USD","Chainlink","Cripto"],["DOGE-USD","Dogecoin","Cripto"],["DOT-USD","Polkadot","Cripto"],["LTC-USD","Litecoin","Cripto"],["NEAR-USD","NEAR","Cripto"],["SUI20947-USD","Sui","Cripto"],["HYPE32196-USD","Hyperliquid (HYPE)","Cripto"],["GC=F","Oro","Materias primas"],["SI=F","Plata","Materias primas"],["HG=F","Cobre","Materias primas"],["PL=F","Platino","Materias primas"],["CL=F","Petróleo WTI","Materias primas"],["BZ=F","Brent","Materias primas"],["NG=F","Gas natural","Materias primas"],["KC=F","Café","Materias primas"],["ZW=F","Trigo","Materias primas"],["URA","Uranio (URA)","Materias primas"],["EURUSD=X","EUR/USD","Divisas"],["DX-Y.NYB","Índice dólar","Divisas"],["^GSPC","S&P 500","Índices"],["^IXIC","Nasdaq Composite","Índices"],["^NDX","Nasdaq 100","Índices"],["^DJI","Dow Jones","Índices"],["^RUT","Russell 2000","Índices"],["^IBEX","IBEX 35","Índices"],["^GDAXI","DAX","Índices"],["^STOXX50E","Euro Stoxx 50","Índices"],["^FTSE","FTSE 100","Índices"],["^FCHI","CAC 40","Índices"],["^N225","Nikkei 225","Índices"],["^VIX","VIX","Índices"],["^TNX","Bono EEUU 10 años","Índices"],["SAN.MC","Santander","España"],["BBVA.MC","BBVA","España"],["ITX.MC","Inditex","España"],["IBE.MC","Iberdrola","España"],["TEF.MC","Telefónica","España"],["REP.MC","Repsol","España"],["CABK.MC","CaixaBank","España"],["ELE.MC","Endesa","España"],["AMS.MC","Amadeus","España"],["NTGY.MC","Naturgy","España"],["BKT.MC","Bankinter","España"],["SAB.MC","Banco Sabadell","España"],["ACS.MC","ACS","España"],["FER.MC","Ferrovial","España"],["GRF.MC","Grifols","España"],["MAP.MC","Mapfre","España"],["CLNX.MC","Cellnex","España"],["IAG.MC","IAG (Iberia)","España"],["ANA.MC","Acciona","España"],["ENG.MC","Enagás","España"],["RED.MC","Redeia","España"],["AENA.MC","Aena","España"],["ROVI.MC","Rovi","España"],["IDR.MC","Indra","España"],["ACX.MC","Acerinox","España"],["COL.MC","Colonial","España"],["SAP","SAP","Europa"],["SIE.DE","Siemens","Europa"],["ALV.DE","Allianz","Europa"],["MBG.DE","Mercedes-Benz","Europa"],["BMW.DE","BMW","Europa"],["MC.PA","LVMH","Europa"],["TTE.PA","TotalEnergies","Europa"],["AIR.PA","Airbus","Europa"],["NESN.SW","Nestlé","Europa"],["NOVN.SW","Novartis","Europa"],["NVO","Novo Nordisk","Europa"],["SHEL","Shell","Europa"],["AZN","AstraZeneca","Europa"],["JPM","JPMorgan","Banca y pagos"],["V","Visa","Banca y pagos"],["MA","Mastercard","Banca y pagos"],["PYPL","PayPal","Banca y pagos"],["BRK-B","Berkshire Hathaway","Banca y pagos"],["BAC","Bank of America","Banca y pagos"],["GS","Goldman Sachs","Banca y pagos"],["MS","Morgan Stanley","Banca y pagos"],["C","Citigroup","Banca y pagos"],["WFC","Wells Fargo","Banca y pagos"],["WMT","Walmart","Consumo y salud"],["COST","Costco","Consumo y salud"],["KO","Coca-Cola","Consumo y salud"],["PEP","PepsiCo","Consumo y salud"],["SBUX","Starbucks","Consumo y salud"],["NKE","Nike","Consumo y salud"],["DIS","Disney","Consumo y salud"],["PG","Procter & Gamble","Consumo y salud"],["HD","Home Depot","Consumo y salud"],["BKNG","Booking","Consumo y salud"],["JNJ","Johnson & Johnson","Consumo y salud"],["LLY","Eli Lilly","Consumo y salud"],["UNH","UnitedHealth","Consumo y salud"],["PFE","Pfizer","Consumo y salud"],["MRK","Merck","Consumo y salud"],["ABBV","AbbVie","Consumo y salud"],["XOM","ExxonMobil","Energía e industria"],["CVX","Chevron","Energía e industria"],["BA","Boeing","Energía e industria"],["LMT","Lockheed Martin","Energía e industria"],["RTX","RTX","Energía e industria"],["CAT","Caterpillar","Energía e industria"],["GE","GE Aerospace","Energía e industria"],["DE","Deere","Energía e industria"],["F","Ford","Energía e industria"],["BABA","Alibaba","Energía e industria"],["SPY","S&P 500 (SPY)","ETFs"],["QQQ","Nasdaq 100 (QQQ)","ETFs"],["DIA","Dow Jones (DIA)","ETFs"],["IWM","Russell 2000 (IWM)","ETFs"],["SMH","Semiconductores (SMH)","ETFs"],["XLK","Tecnología (XLK)","ETFs"],["XLF","Financiero (XLF)","ETFs"],["XLE","Energía (XLE)","ETFs"],["GLD","Oro (GLD)","ETFs"],["SLV","Plata (SLV)","ETFs"],["TLT","Bonos 20A (TLT)","ETFs"],["ARKK","ARK Innovation","ETFs"],["EEM","Emergentes (EEM)","ETFs"]];
 var BIN={'BTC-USD':'BTCUSDT','ETH-USD':'ETHUSDT','SOL-USD':'SOLUSDT','BNB-USD':'BNBUSDT','XRP-USD':'XRPUSDT','ADA-USD':'ADAUSDT','AVAX-USD':'AVAXUSDT','LINK-USD':'LINKUSDT','DOGE-USD':'DOGEUSDT','DOT-USD':'DOTUSDT','LTC-USD':'LTCUSDT','NEAR-USD':'NEARUSDT','SUI20947-USD':'SUIUSDT','HYPE32196-USD':'HYPEUSDT'};
 var $=function(i){return document.getElementById(i)};
-var ST={sym:'BTC-USD',tf:'d',nb:{d:160,w:104}};
+var ST={sym:'BTC-USD',tf:'d',nb:{h:180,d:160,w:104}};
 try{var g=JSON.parse(localStorage.getItem('sr.st')||'null');if(g&&g.sym&&g.tf)ST.sym=g.sym,ST.tf=g.tf}catch(e){}
 function guarda(){try{localStorage.setItem('sr.st',JSON.stringify({sym:ST.sym,tf:ST.tf}))}catch(e){}}
-var D={w:null,d:null},PX=null,LIVE=false,NIV=[],BARS=[],WS=null,POLL=null,TOK=0;
+var D={w:null,d:null,h:null},CUR='d',PX=null,LIVE=false,NIV=[],BARS=[],WS=null,POLL=null,TOK=0;
 function nombre(s){return s.replace(/[^A-Za-z0-9]+/g,'_')}
 function fmt(p){if(p==null||isNaN(p))return '—';if(p>=1000)return p.toLocaleString('es-ES',{maximumFractionDigits:0});if(p>=10)return p.toLocaleString('es-ES',{maximumFractionDigits:2});if(p>=1)return p.toLocaleString('es-ES',{maximumFractionDigits:3});return p.toLocaleString('es-ES',{maximumFractionDigits:5})}
 function pc(x){return(x>=0?'+':'−')+Math.abs(x*100).toLocaleString('es-ES',{maximumFractionDigits:1})+' %'}
@@ -109,19 +109,19 @@ function niveles(b,k,tfk){
   return up.concat(dn);
 }
 function calcula(){
-  var P=PX,all=[],dia=(ST.tf==='d'&&D.d),sl=null;
-  var base=dia?D.d.b:(D.w&&D.w.b);
+  var P=PX,all=[],dia=CUR==='d',sl=null,K=CUR;
+  var base=D[K]&&D[K].b;
   if(base){
     sl=base.slice();
     sl=sl.map(function(x){return x.slice()});
     if(sl.length)sl[sl.length-1][4]=P;
-    all=niveles(sl,dia?4:3,dia?'d':'w');
+    all=niveles(sl,K==='w'?3:4,K);
   }
   if(base&&sl&&sl.length>20){
     var tl=Math.max(atr(sl)*.4,P*.003),mnB=sl[0],mxB=sl[0];
-    var rc=sl.slice(-(dia?160:104));mnB=rc[0];mxB=rc[0];rc.forEach(function(q){if(q[3]<mnB[3])mnB=q;if(q[2]>mxB[2])mxB=q});
-    if(!all.some(function(x){return x.p<P})&&mnB[3]<P*.995&&mnB[3]>P*.6)all.push({p:mnB[3],lo:mnB[3]-tl*.3,hi:mnB[3]+tl*.3,n:1,sc:1.5,tf:dia?'d':'w',tol:tl,rec:1,pts:[[mnB[0],mnB[3]]]});
-    if(!all.some(function(x){return x.p>=P})&&mxB[2]>P*1.005&&mxB[2]<P*1.4)all.push({p:mxB[2],lo:mxB[2]-tl*.3,hi:mxB[2]+tl*.3,n:1,sc:1.5,tf:dia?'d':'w',tol:tl,rec:1,pts:[[mxB[0],mxB[2]]]});
+    var rc=sl.slice(-(K==='h'?120:K==='d'?160:104));mnB=rc[0];mxB=rc[0];rc.forEach(function(q){if(q[3]<mnB[3])mnB=q;if(q[2]>mxB[2])mxB=q});
+    if(!all.some(function(x){return x.p<P})&&mnB[3]<P*.995&&mnB[3]>P*.6)all.push({p:mnB[3],lo:mnB[3]-tl*.3,hi:mnB[3]+tl*.3,n:1,sc:1.5,tf:K,tol:tl,rec:1,pts:[[mnB[0],mnB[3]]]});
+    if(!all.some(function(x){return x.p>=P})&&mxB[2]>P*1.005&&mxB[2]<P*1.4)all.push({p:mxB[2],lo:mxB[2]-tl*.3,hi:mxB[2]+tl*.3,n:1,sc:1.5,tf:K,tol:tl,rec:1,pts:[[mxB[0],mxB[2]]]});
   }
   all.forEach(function(x){x.tipo=x.p>=P?'R':'S'});
   all.sort(function(a,b){return b.p-a.p});
@@ -129,16 +129,26 @@ function calcula(){
 }
 // ---- datos ----
 function cargaFile(pref,sym){return fetch('historico/'+pref+'_'+nombre(sym)+'.json').then(function(r){if(!r.ok)throw 0;return r.json()})}
+function binH(sym){
+  var bs=BIN[sym];if(!bs)return Promise.reject();
+  var q='/api/v3/klines?symbol='+bs+'&interval=4h&limit=1000';
+  function conv(j){if(!j||j.length<30)throw 0;var b=j.map(function(k){return[Math.floor(k[0]/1000),+k[1],+k[2],+k[3],+k[4]]});return{b:b,p:b[b.length-1][4]}}
+  return fetch('https://api.binance.com'+q).then(function(r){if(!r.ok)throw 0;return r.json()}).then(conv).catch(function(){return fetch('https://data-api.binance.vision'+q).then(function(r){return r.json()}).then(conv)});
+}
 function actual(){
   var tok=++TOK,sym=ST.sym;
   $('est').textContent='Cargando…';
   cierra();
-  Promise.all([cargaFile('w',sym).catch(function(){return null}),cargaFile('d',sym).catch(function(){return null})]).then(function(r){
+  var want=ST.tf;
+  var pH=want==='h'?binH(sym).catch(function(){return cargaFile('h',sym)}).catch(function(){return null}):Promise.resolve(null);
+  Promise.all([cargaFile('w',sym).catch(function(){return null}),cargaFile('d',sym).catch(function(){return null}),pH]).then(function(r){
     if(tok!==TOK)return;
-    D.w=r[0];D.d=r[1];
-    var base=(ST.tf==='d'&&D.d)?D.d:D.w;
+    D.w=r[0];D.d=r[1];D.h=r[2];
+    var order=want==='h'?['h','d','w']:want==='d'?['d','w']:['w'];
+    CUR=null;for(var i=0;i<order.length;i++)if(D[order[i]]){CUR=order[i];break}
+    var base=CUR&&D[CUR];
     if(!base){$('est').innerHTML='Sin datos para este activo todavía.<small>Si es nuevo, espera a la próxima ejecución del workflow de velas.</small>';BARS=[];NIV=[];dibuja();tabla();return}
-    if(ST.tf==='d'&&!D.d)ST.fallback=true;else ST.fallback=false;
+    ST.fallback=CUR!==want?(want==='h'?'Aún no hay velas de 4H para este activo: se muestra el '+(CUR==='d'?'diario':'semanal')+'.':'Aún no hay datos diarios: se muestra el semanal.'):'';
     BARS=base.b.map(function(x){return x.slice()});
     PX=base.p||BARS[BARS.length-1][4];
     BARS[BARS.length-1][4]=PX;
@@ -176,7 +186,7 @@ function estado(){
     else if(x.p<P){if(!sup||x.p>sup.p)sup=x}
     else{if(!res||x.p<res.p)res=x}
   });
-  var tfn=function(x){return x.tf==='w'?'semanal':'diario'};
+  var tfn=function(x){return x.tf==='w'?'semanal':x.tf==='h'?'4H':'diario'};
   var n=BARS.length,ref=BARS[Math.max(0,n-4)][4],rot=[],lostD=false;
   NIV.forEach(function(x){
     if(ref<x.lo&&P>x.hi)rot.push('rompió al alza '+fmt(x.p));
@@ -202,7 +212,7 @@ function estado(){
   }
   if(rot.length)extra='⚡ Últimas velas: '+rot.slice(0,2).join(' · ');
   if(NIV.some(function(x){return x.rec}))extra+=(extra?'<br>':'')+'Hay un nivel “reciente”: es el último máximo/mínimo, aún sin confirmar con más toques.';
-  if(ST.fallback)extra+=(extra?'<br>':'')+'Aún no hay datos diarios: se muestra el semanal.';
+  if(ST.fallback)extra+=(extra?'<br>':'')+ST.fallback;
   e.innerHTML=h+(extra?'<small>'+extra+'</small>':'');
 }
 // ---- gráfico ----
@@ -250,13 +260,13 @@ function dibuja(){
   c.fillStyle='#3b82f6';c.fillRect(W-R,yp-8,R-2,16);c.fillStyle='#fff';c.font='bold 10px -apple-system,Segoe UI,sans-serif';c.fillText(fmt(PX),W-R+3,yp);
   // fechas
   c.fillStyle=dim;c.font='10px -apple-system,Segoe UI,sans-serif';c.textBaseline='alphabetic';
-  [0,Math.floor(v.length/2),v.length-1].forEach(function(i,k){var d=new Date(v[i][0]*1000),t=d.toLocaleDateString('es-ES',{month:'short',year:'2-digit'});c.textAlign=k===0?'left':(k===2?'right':'center');c.fillText(t,L+i*bw+(k===2?bw:(k===0?0:bw/2)),H-6)});
+  [0,Math.floor(v.length/2),v.length-1].forEach(function(i,k){var d=new Date(v[i][0]*1000),t=d.toLocaleDateString('es-ES',CUR==='h'?{day:'numeric',month:'short'}:{month:'short',year:'2-digit'});c.textAlign=k===0?'left':(k===2?'right':'center');c.fillText(t,L+i*bw+(k===2?bw:(k===0?0:bw/2)),H-6)});
   c.textAlign='left';
-  $('rg').textContent=v.length+(ST.tf==='d'?' días':' semanas');
+  $('rg').textContent=v.length+(CUR==='h'?' velas 4H':CUR==='d'?' días':' semanas');
 }
 function tabla(){
   var tb=$('tb');if(!NIV.length){tb.innerHTML='<tr><td colspan="5" style="color:var(--dim)">Sin niveles claros.</td></tr>';return}
-  tb.innerHTML=NIV.map(function(x){return'<tr><td><b>'+fmt(x.p)+'</b></td><td><span class="bd" style="background:'+(x.tipo==='R'?'#ef4444':'#22c55e')+'">'+(x.tipo==='R'?'Resistencia':'Soporte')+'</span></td><td class="num">'+(x.rec?'1 (reciente)':x.n)+'</td><td class="num">'+pc(x.p/PX-1)+'</td><td>'+(x.tf==='w'?'Semanal':'Diario')+'</td></tr>'}).join('');
+  tb.innerHTML=NIV.map(function(x){return'<tr><td><b>'+fmt(x.p)+'</b></td><td><span class="bd" style="background:'+(x.tipo==='R'?'#ef4444':'#22c55e')+'">'+(x.tipo==='R'?'Resistencia':'Soporte')+'</span></td><td class="num">'+(x.rec?'1 (reciente)':x.n)+'</td><td class="num">'+pc(x.p/PX-1)+'</td><td>'+(x.tf==='w'?'Semanal':x.tf==='h'?'4H':'Diario')+'</td></tr>'}).join('');
 }
 // ---- controles ----
 function selector(){
@@ -277,15 +287,16 @@ function selector(){
   pl.onclick=function(e){var t=e.target;while(t&&t!==pl&&!t.getAttribute('data-s'))t=t.parentNode;var s=t&&t.getAttribute&&t.getAttribute('data-s');if(!s)return;ST.sym=s;guarda();pk.className='';marca();actual()};
   marca();
 }
-function tabs(){$('tD').className='tab'+(ST.tf==='d'?' on':'');$('tW').className='tab'+(ST.tf==='w'?' on':'')}
+function tabs(){$('tH').className='tab'+(ST.tf==='h'?' on':'');$('tD').className='tab'+(ST.tf==='d'?' on':'');$('tW').className='tab'+(ST.tf==='w'?' on':'')}
+$('tH').onclick=function(){ST.tf='h';guarda();tabs();actual()};
 $('tD').onclick=function(){ST.tf='d';guarda();tabs();actual()};
 $('tW').onclick=function(){ST.tf='w';guarda();tabs();actual()};
 $('zi').onclick=function(){ST.nb[ST.tf]=Math.max(30,Math.round(ST.nb[ST.tf]/1.4));dibuja()};
-$('zo').onclick=function(){ST.nb[ST.tf]=Math.min(480,Math.round(ST.nb[ST.tf]*1.4));dibuja()};
+$('zo').onclick=function(){ST.nb[ST.tf]=Math.min(1000,Math.round(ST.nb[ST.tf]*1.4));dibuja()};
 window.addEventListener('resize',function(){dibuja()});
 var WEB='https://dashboard482.github.io/dashboard/soportes_resistencias.html';
 function abrir(u){try{if(window.Telegram&&Telegram.WebApp&&Telegram.WebApp.openLink)return Telegram.WebApp.openLink(u)}catch(e){}window.open(u,'_blank')}
-$('shx').onclick=function(){abrir('https://twitter.com/intent/tweet?text='+encodeURIComponent('🧱 Soportes y resistencias de cada activo, semanal y diario, y dónde está el precio ahora\n🆓 Gratis, sin registrarte en nada: solo ganas de enseñar\nHub Financiero 👉 ')+'&url='+encodeURIComponent(WEB))};
+$('shx').onclick=function(){abrir('https://twitter.com/intent/tweet?text='+encodeURIComponent('🧱 Soportes y resistencias de cada activo, semanal, diario y 4H, y dónde está el precio ahora\n🆓 Gratis, sin registrarte en nada: solo ganas de enseñar\nHub Financiero 👉 ')+'&url='+encodeURIComponent(WEB))};
 selector();tabs();actual();
 })();
 </script></body></html>
