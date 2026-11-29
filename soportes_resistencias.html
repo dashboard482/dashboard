@@ -32,7 +32,7 @@ h1{font-size:18px;margin:14px 0 4px;color:var(--st)}
 #est small{display:block;font-weight:400;color:var(--dim);font-size:12px;margin-top:3px}
 .live{display:inline-block;font-size:11px;font-weight:800;border-radius:10px;padding:2px 8px;margin-left:6px;vertical-align:1px}
 .live.on{background:rgba(34,197,94,.18);color:var(--ok)}.live.off{background:rgba(245,158,11,.18);color:var(--wa)}
-canvas{display:block;width:100%;touch-action:pan-y}
+canvas{display:block;width:100%;touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none}
 .zm{display:flex;gap:6px;justify-content:flex-end;margin-top:8px;align-items:center;font-size:12px;color:var(--dim)}
 .zm .btn{padding:4px 11px}
 table{width:100%;border-collapse:collapse;font-size:13px}
@@ -55,7 +55,7 @@ details.ex[open] summary::after{content:'▴'}
 <div class="sub">Las zonas donde el precio ha frenado o rebotado varias veces, en velas semanales, diarias y de 4 horas, y dónde está el precio ahora respecto a ellas.</div>
 <div class="ctl"><button class="sel" id="actb" type="button"></button><button class="tab" id="tH">4H</button><button class="tab" id="tD">Diario</button><button class="tab" id="tW">Semanal</button></div>
 <div class="card"><div id="est">Cargando…</div></div>
-<div class="card"><canvas id="cv" height="360"></canvas><div class="zm"><span id="rg"></span><button class="btn" id="zo">−</button><button class="btn" id="zi">+</button></div></div>
+<div class="card"><canvas id="cv" height="360"></canvas><div class="zm"><span id="rg"></span><button class="btn" id="zr" style="display:none">⟲ Ahora</button><button class="btn" id="zo">−</button><button class="btn" id="zi">+</button></div></div>
 <div class="card"><table><thead><tr><th>Nivel</th><th>Tipo</th><th class="num">Toques</th><th class="num">Dist.</th><th>Vela</th></tr></thead><tbody id="tb"></tbody></table></div>
 <details class="ex"><summary>ℹ️ ¿Cómo se calcula y cómo se lee?</summary>
 <div class="it"><u>Soporte</u>: zona por debajo del precio donde este ha frenado o rebotado varias veces. <u>Resistencia</u>: lo mismo, por encima. Son franjas, no líneas exactas.</div>
@@ -63,7 +63,7 @@ details.ex[open] summary::after{content:'▴'}
 <div class="it"><u>Colores</u>: rojo = resistencia, verde = soporte. Más opaca = más toques. Los niveles se calculan con todo el historial (2 años en diario, 5 en semanal) y no cambian al hacer zoom. Cada línea nace en su primer toque y los puntitos marcan los picos que la forman. En 4H solo salen niveles de 4 horas, en Diario los diarios y en Semanal los semanales. En 4H los criptos se cargan directos de Binance (unos 6 meses); el resto usa velas de 4H guardadas por el Hub.</div>
 <div class="it"><u>Cartel de arriba</u>: dice si el precio está dentro de una zona, cerca de una o en tierra de nadie, y si ha roto alguna en los últimos días.</div>
 <div class="it"><u>En directo</u>: en criptomonedas el precio se mueve en directo desde Binance. En el resto va con retraso (último dato guardado).</div>
-<div class="it">Un soporte roto suele convertirse en resistencia, y al revés. Más en la <a href="escuela.html" style="color:var(--ac)">Escuela del Hub</a>. Son zonas aproximadas, no una señal de compra o venta.</div>
+<div class="it">Arrastra el gráfico con el dedo para moverte atrás en el tiempo y pellizca con dos dedos para acercar o alejar (con − y + también). <u>⟲ Ahora</u> vuelve al final. Un soporte roto suele convertirse en resistencia, y al revés. Más en la <a href="escuela.html" style="color:var(--ac)">Escuela del Hub</a>. Son zonas aproximadas, no una señal de compra o venta.</div>
 </details>
 <div class="note">Cálculo automático y aproximado con velas semanales y diarias: dos personas dibujarían zonas distintas, y el precio puede atravesarlas sin frenar. Gratis, sin registrarte. Informativo, no es consejo financiero.</div>
 </div>
@@ -78,7 +78,7 @@ var $=function(i){return document.getElementById(i)};
 var ST={sym:'BTC-USD',tf:'d',nb:{h:180,d:160,w:104}};
 try{var g=JSON.parse(localStorage.getItem('sr.st')||'null');if(g&&g.sym&&g.tf)ST.sym=g.sym,ST.tf=g.tf}catch(e){}
 function guarda(){try{localStorage.setItem('sr.st',JSON.stringify({sym:ST.sym,tf:ST.tf}))}catch(e){}}
-var D={w:null,d:null,h:null},CUR='d',PX=null,LIVE=false,NIV=[],BARS=[],WS=null,POLL=null,TOK=0;
+var LB={bw:6};var D={w:null,d:null,h:null},CUR='d',PX=null,LIVE=false,NIV=[],BARS=[],WS=null,POLL=null,TOK=0;
 function nombre(s){return s.replace(/[^A-Za-z0-9]+/g,'_')}
 function fmt(p){if(p==null||isNaN(p))return '—';if(p>=1000)return p.toLocaleString('es-ES',{maximumFractionDigits:0});if(p>=10)return p.toLocaleString('es-ES',{maximumFractionDigits:2});if(p>=1)return p.toLocaleString('es-ES',{maximumFractionDigits:3});return p.toLocaleString('es-ES',{maximumFractionDigits:5})}
 function pc(x){return(x>=0?'+':'−')+Math.abs(x*100).toLocaleString('es-ES',{maximumFractionDigits:1})+' %'}
@@ -139,7 +139,7 @@ function actual(){
   var tok=++TOK,sym=ST.sym;
   $('est').textContent='Cargando…';
   cierra();
-  var want=ST.tf;
+  var want=ST.tf;ST.off=0;
   var pH=want==='h'?binH(sym).catch(function(){return cargaFile('h',sym)}).catch(function(){return null}):Promise.resolve(null);
   Promise.all([cargaFile('w',sym).catch(function(){return null}),cargaFile('d',sym).catch(function(){return null}),pH]).then(function(r){
     if(tok!==TOK)return;
@@ -222,10 +222,10 @@ function dibuja(){
   var cs=getComputedStyle(document.documentElement),ink=cs.getPropertyValue('--ink').trim()||'#ccc',bd=cs.getPropertyValue('--bd').trim()||'#333',dim=cs.getPropertyValue('--dim').trim()||'#888';
   c.clearRect(0,0,W,H);
   if(!BARS.length){return}
-  var nb=Math.min(ST.nb[ST.tf],BARS.length),v=BARS.slice(-nb);
+  var nb=Math.max(20,Math.min(ST.nb[ST.tf],BARS.length)),off=Math.max(0,Math.min(ST.off||0,BARS.length-20));ST.off=off;var v=BARS.slice(Math.max(0,BARS.length-nb-off),BARS.length-off);$('zr').style.display=off>0?'':'none';
   var mn=1e99,mx=-1e99;v.forEach(function(b){if(b[3]<mn)mn=b[3];if(b[2]>mx)mx=b[2]});
   var pad=(mx-mn)*.05,mn0=mn;mn-=pad;mx+=pad;if(mn0>=0&&mn<0)mn=0;
-  var L=6,R=58,T=8,B=22,pw=W-L-R,ph=H-T-B,bw=pw/(v.length+Math.max(4,Math.round(v.length*.07)));
+  var L=6,R=58,T=8,B=22,pw=W-L-R,ph=H-T-B,bw=pw/(v.length+Math.max(4,Math.round(v.length*.07)));LB.bw=bw;
   var Y=function(p){return T+(1-(p-mn)/(mx-mn))*ph};
   // zonas
   var labs=[],t0=v[0][0];
@@ -243,10 +243,12 @@ function dibuja(){
     x.pts.forEach(function(q){if(q[0]<t0)return;var px=L+xi(q[0])*bw+bw/2,py=Y(q[1]);c.beginPath();c.arc(px,py,2.6,0,6.3);c.fill()});
     labs.push({y:yc,t:fmt(x.p),col:col});
   });
-  var yp0=Y(PX);labs.forEach(function(l){if(Math.abs(l.y-yp0)<11)l.y=yp0+(l.y>=yp0?12:-12)});labs.push({y:yp0,t:'',col:'',fix:1});
+  var yp0=Math.max(T+9,Math.min(T+ph-9,Y(PX)));
+  labs.forEach(function(l){var d=l.y-yp0;if(Math.abs(d)<16)l.y=yp0+(d>=0?16:-16)});
   labs.sort(function(a,b){return a.y-b.y});
-  var last=-99,usedY=[];
-  labs.forEach(function(l){if(l.fix){usedY.push(l.y);return}if(l.y-last<12)return;last=l.y;usedY.push(l.y);c.fillStyle='rgb('+l.col+')';c.font='bold 10px -apple-system,Segoe UI,sans-serif';c.textBaseline='middle';c.fillText(l.t,W-R+4,l.y)});
+  for(var i2=1;i2<labs.length;i2++)if(labs[i2].y-labs[i2-1].y<12)labs[i2].y=labs[i2-1].y+12;
+  var usedY=[yp0];
+  labs.forEach(function(l){if(l.y>T+ph+6||l.y<T)return;usedY.push(l.y);c.fillStyle='rgb('+l.col+')';c.font='bold 10px -apple-system,Segoe UI,sans-serif';c.textBaseline='middle';c.fillText(l.t,W-R+4,l.y)});
   for(var g=0;g<=4;g++){var pr=mn+(mx-mn)*g/4,yy=Y(pr);c.strokeStyle=bd;c.globalAlpha=.5;c.beginPath();c.moveTo(L,yy);c.lineTo(W-R,yy);c.stroke();c.globalAlpha=1;
     if(!usedY.some(function(u){return Math.abs(u-yy)<13})){c.fillStyle=dim;c.font='10px -apple-system,Segoe UI,sans-serif';c.textBaseline='middle';c.fillText(fmt(pr),W-R+4,yy)}}
   // velas
@@ -256,7 +258,7 @@ function dibuja(){
     var y1=Y(Math.max(b[1],b[4])),y2=Y(Math.min(b[1],b[4]));c.fillRect(x-Math.max(1,bw*.36),y1,Math.max(2,bw*.72),Math.max(1,y2-y1));
   });
   // precio actual
-  var yp=Y(PX);c.setLineDash([4,3]);c.strokeStyle='#3b82f6';c.beginPath();c.moveTo(L,yp);c.lineTo(W-R,yp);c.stroke();c.setLineDash([]);
+  var yp=Math.max(T+9,Math.min(T+ph-9,Y(PX)));if(PX>=mn&&PX<=mx){c.setLineDash([4,3]);c.strokeStyle='#3b82f6';c.beginPath();c.moveTo(L,yp);c.lineTo(W-R,yp);c.stroke();c.setLineDash([])}
   c.fillStyle='#3b82f6';c.fillRect(W-R,yp-8,R-2,16);c.fillStyle='#fff';c.font='bold 10px -apple-system,Segoe UI,sans-serif';c.fillText(fmt(PX),W-R+3,yp);
   // fechas
   c.fillStyle=dim;c.font='10px -apple-system,Segoe UI,sans-serif';c.textBaseline='alphabetic';
@@ -294,6 +296,27 @@ $('tW').onclick=function(){ST.tf='w';guarda();tabs();actual()};
 $('zi').onclick=function(){ST.nb[ST.tf]=Math.max(30,Math.round(ST.nb[ST.tf]/1.4));dibuja()};
 $('zo').onclick=function(){ST.nb[ST.tf]=Math.min(1000,Math.round(ST.nb[ST.tf]*1.4));dibuja()};
 window.addEventListener('resize',function(){dibuja()});
+$('zr').onclick=function(){ST.off=0;dibuja()};
+(function(){
+  var cv=$('cv'),pts={},ref=null,raf=0;
+  function redo(){if(raf)return;raf=requestAnimationFrame(function(){raf=0;dibuja()})}
+  function dist(){var k=Object.keys(pts);if(k.length<2)return 0;var a=pts[k[0]],b=pts[k[1]];return Math.abs(a-b)}
+  cv.addEventListener('pointerdown',function(e){try{cv.setPointerCapture(e.pointerId)}catch(x){}pts[e.pointerId]=e.clientX;ref={n:Object.keys(pts).length,d:dist(),nb:ST.nb[ST.tf]}});
+  cv.addEventListener('pointermove',function(e){
+    if(!(e.pointerId in pts))return;
+    var old=pts[e.pointerId];pts[e.pointerId]=e.clientX;
+    var k=Object.keys(pts);
+    if(k.length>=2){
+      var d=dist();if(ref&&ref.d>5&&d>5){ST.nb[ST.tf]=Math.max(20,Math.min(BARS.length||1000,Math.round(ref.nb*ref.d/d)))}
+    }else{
+      ST.off=Math.max(0,(ST.off||0)+(e.clientX-old)/LB.bw);
+    }
+    redo();
+  });
+  function fin(e){delete pts[e.pointerId];ref={n:Object.keys(pts).length,d:dist(),nb:ST.nb[ST.tf]}}
+  cv.addEventListener('pointerup',fin);cv.addEventListener('pointercancel',fin);cv.addEventListener('pointerleave',function(e){if(e.pointerType==='mouse')fin(e)});
+  cv.addEventListener('wheel',function(e){e.preventDefault();if(e.shiftKey||Math.abs(e.deltaX)>Math.abs(e.deltaY)){ST.off=Math.max(0,(ST.off||0)-(e.deltaX||e.deltaY)/LB.bw)}else{ST.nb[ST.tf]=Math.max(20,Math.min(BARS.length||1000,Math.round(ST.nb[ST.tf]*(e.deltaY>0?1.12:.89))))}redo()},{passive:false});
+})();
 var WEB='https://dashboard482.github.io/dashboard/soportes_resistencias.html';
 function abrir(u){try{if(window.Telegram&&Telegram.WebApp&&Telegram.WebApp.openLink)return Telegram.WebApp.openLink(u)}catch(e){}window.open(u,'_blank')}
 $('shx').onclick=function(){abrir('https://twitter.com/intent/tweet?text='+encodeURIComponent('🧱 Soportes y resistencias de cada activo, semanal, diario y 4H, y dónde está el precio ahora\n🆓 Gratis, sin registrarte en nada: solo ganas de enseñar\nHub Financiero 👉 ')+'&url='+encodeURIComponent(WEB))};
