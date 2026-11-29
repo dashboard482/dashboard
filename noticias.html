@@ -92,11 +92,19 @@ const SRC=[
  {n:'MarketWatch',c:'mercados',rss:'https://feeds.content.dowjones.io/public/rss/mw_topstories'},
  {n:'WSJ Mercados',c:'mercados',rss:'https://feeds.content.dowjones.io/public/rss/RSSMarketsMain'},
  {n:'Bloomberg',c:'mercados',rss:'https://feeds.bloomberg.com/markets/news.rss'},
+ {n:'Fed',c:'mercados',rss:'https://www.federalreserve.gov/feeds/press_all.xml'},
+ {n:'BCE',c:'mercados',rss:'https://www.ecb.europa.eu/rss/press.xml'},
+ {n:'Financial Times',c:'mercados',rss:'https://www.ft.com/rss/home'},
+ {n:'Seeking Alpha',c:'mercados',rss:'https://seekingalpha.com/market_currents.xml'},
+ {n:'OilPrice',c:'mercados',rss:'https://oilprice.com/rss/main'},
  {n:'Expansión',c:'españa',rss:'https://e00-expansion.uecdn.es/rss/mercados.xml'},
  {n:'Cinco Días',c:'españa',rss:'https://feeds.elpais.com/mrss-s/pages/ep/site/cincodias.elpais.com/portada'},
  {n:'Investing.com',c:'españa',rss:'https://es.investing.com/rss/news.rss'},
  {n:'El Confidencial',c:'españa',rss:'https://rss.elconfidencial.com/economia/'},
  {n:'Europa Press',c:'españa',rss:'https://www.europapress.es/rss/rss.aspx?ch=136'},
+ {n:'El Mundo',c:'españa',rss:'https://e00-elmundo.uecdn.es/elmundo/rss/economia.xml'},
+ {n:'La Vanguardia',c:'españa',rss:'https://www.lavanguardia.com/rss/economia.xml'},
+ {n:'20minutos',c:'españa',rss:'https://www.20minutos.es/rss/economia/'},
  {n:'BBC',c:'mundo',rss:'https://feeds.bbci.co.uk/news/world/rss.xml'},
  {n:'Al Jazeera',c:'mundo',rss:'https://www.aljazeera.com/xml/rss/all.xml'},
  {n:'NPR',c:'mundo',rss:'https://feeds.npr.org/1001/rss.xml'},
@@ -117,7 +125,7 @@ const isES=x=>{const f=fold(x.t);if(SPORT_RX.test(f))return false;return (catOf(
 const ECON_RX=/(econom|mercado|market|bolsa|stock|inflacion|inflation|\btipos\b|interest rate|\bfed\b|\bbce\b|\becb\b|banco|\bbank|petroleo|\boil\b|\bgold\b|\boro\b|dolar|dollar|\beuro\b|deuda|\bdebt|\bbono|\bbond|arancel|tariff|sancion|sanction|recesion|recession|\bpib\b|\bgdp\b|empleo|\bjobs\b|crisis|guerra|\bwar\b|trump|china|bitcoin|crypto|cripto|\betf|\bipo\b|acciones|\bshares|earnings|beneficios|opec|energia|energy|\bgas\b|elecciones|election|gobierno|government|presupuesto|budget|impuesto|\btax|\bhack|ataque|ransomware|breach|nvidia|apple|tesla|microsoft|google|amazon|\bai\b|inteligencia artificial|\bchip|semiconduct|ucrania|ukraine|rusia|russia|israel|iran|gaza|\bnato\b|\botan\b|\bonu\b|\bun\b)/;
 const SEC=new Set(['BleepingComputer','The Hacker News']);
 const rel=x=>{const f=fold(x.t);if(SPORT_RX.test(f))return false;const c=catOf(x);if(c==='españa')return isES(x);return c==='cripto'||c==='mercados'||SEC.has(x.s)||ECON_RX.test(f)||ES_RX.test(f)};
-const ES_SRC=new Set(['Expansión','Cinco Días','Investing.com','El Confidencial','Europa Press','Euronews','El País','CriptoNoticias']);
+const ES_SRC=new Set(['Expansión','Cinco Días','Investing.com','El Confidencial','Europa Press','El Mundo','La Vanguardia','20minutos','Euronews','El País','CriptoNoticias']);
 const TR={};
 async function traduce(txt){
   const q=encodeURIComponent(txt.slice(0,450));
