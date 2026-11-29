@@ -103,9 +103,9 @@ function nivDens(b,k,tfk){
   var K=[1,2,3,4,3,2,1],S=[];
   for(i=0;i<=nb;i++){var t=0,ws=0;for(j=-3;j<=3;j++){if(H[i+j]!==undefined&&i+j>=0&&i+j<=nb){t+=H[i+j]*K[j+3];ws+=K[j+3]}}S.push(t/ws)}
   var mx=Math.max.apply(null,S),pk=[];
-  for(i=2;i<nb-1;i++){if(S[i]>=S[i-1]&&S[i]>=S[i+1]&&S[i]>=S[i-2]&&S[i]>=S[i+2]&&S[i]>=mx*(tfk==='w'?.12:.25))pk.push(i)}
+  for(i=2;i<nb-1;i++){if(S[i]>=S[i-1]&&S[i]>=S[i+1]&&S[i]>=S[i-2]&&S[i]>=S[i+2]&&S[i]>=mx*(tfk==='w'?.06:.25))pk.push(i)}
   pk.sort(function(x,y){return S[y]-S[x]});
-  var sep=Math.max(a*(tfk==='w'?.5:.9),P*.008),pick=[];
+  var sep=Math.max(a*(tfk==='w'?.35:.9),P*.008),pick=[];
   pk.forEach(function(i){var pr=lo0+(i+.5)*bw;if(pick.every(function(q){return Math.abs(q.pr-pr)>sep}))pick.push({i:i,pr:pr})});
   var out=[];
   pick.forEach(function(q){
@@ -183,7 +183,7 @@ function niveles(b,k,tfk){
   cand.sort(function(x,y){return y.rk-x.rk});
   var acc=[];
   cand.forEach(function(x){
-    var d=acc.filter(function(z){return Math.abs(z.p-x.p)<(tfk==='w'?Math.min(z.p,x.p)*.08:sep)})[0];
+    var d=acc.filter(function(z){return Math.abs(z.p-x.p)<(tfk==='w'?Math.min(z.p,x.p)*.04:sep)})[0];
     if(d){if(d.via.indexOf(x.via)<0)d.via+=x.via;return}
     acc.push(x);
   });
