@@ -67,7 +67,7 @@ details.ex[open] summary::after{content:'▴'}
 <div class="hint">👆 Pulsa un activo para abrir su gráfico con las fases pintadas.</div>
 <div class="fila" id="cp"></div>
 <div class="card" id="lista"></div>
-<div class="note"><b>Cómo se calcula:</b> con velas semanales y la media de 40 semanas. <b>Subida:</b> precio sobre una media que sube. <b>Caída:</b> precio bajo una media que baja. Si la media está plana, mira de dónde venía: tras una subida es <b>distribución</b>; tras una caída, <b>acumulación</b>. Es una aproximación automática y con retraso, no una señal de compra o venta. Para entenderlo mejor, mira la lección del ciclo del mercado en la <a href="escuela.html" style="color:var(--ac)">Escuela del Hub</a>. Gratis, sin registrarte. Informativo, no es consejo financiero.</div>
+<div class="note"><b>Cómo se calcula:</b> con velas semanales y la media de 40 semanas. <b>Subida:</b> precio sobre una media que sube. <b>Caída:</b> precio bajo una media que baja. Si la media está plana, mira de dónde venía: tras una subida es <b>distribución</b>; tras una caída, <b>acumulación</b> (salvo que el precio siga más de un 12 % por debajo de la media: eso sigue siendo caída). Es una aproximación automática y con retraso, no una señal de compra o venta. Para entenderlo mejor, mira la lección del ciclo del mercado en la <a href="escuela.html" style="color:var(--ac)">Escuela del Hub</a>. Gratis, sin registrarte. Informativo, no es consejo financiero.</div>
 </div>
 <script src="telegram.js" defer></script>
 <script>
@@ -90,6 +90,8 @@ function fases(c,h,l){
     var pos=hi>lo?(c[i]-lo)/(hi-lo):.5,pr=(i>=75&&m[i-34]!=null)?(m[i-8]/m[i-34]-1):null;
     if(c[i]>m[i]&&sl>=.02)f.push('sub');
     else if(c[i]<m[i]&&sl<=-.02)f.push('cai');
+    else if(c[i]<m[i]*.88)f.push('cai');
+    else if(c[i]>m[i]*1.12)f.push('sub');
     else if(pr!=null&&pr>.03)f.push('dis');
     else if(pr!=null&&pr<-.03)f.push('acu');
     else f.push(pos>=.5?'dis':'acu');
@@ -188,7 +190,7 @@ function grupos(){
   Array.prototype.forEach.call($('gr').querySelectorAll('.tab'),function(b){b.onclick=function(){GRP=b.getAttribute('data-g');ABIERTO=null;grupos();comp();ring();lista()}});
 }
 // caché local: primera pintura instantánea
-var CK='ad4';
+var CK='ad5';
 try{var g=JSON.parse(localStorage.getItem(CK)||'null');if(g&&g.r)R=g.r}catch(e){}
 function guarda(){try{localStorage.setItem(CK,JSON.stringify({r:R}))}catch(e){}}
 function estado(t){$('est').textContent=t}
