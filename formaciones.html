@@ -188,15 +188,15 @@ function fPiv(b,pv,thr,tf,out){
       // hombro-cabeza-hombro: P1 hombro, P2 valle, P3 cabeza, P4 valle, P5 hombro
       if(P1.h===P3.h&&P3.h===P5.h&&P1.h!==P2.h){
         var tH=P1.h,hd=P3.p,s1=P1.p,s2=P5.p,v1=P2.p,v2=P4.p;
-        var okH=tH?(hd>=Math.max(s1,s2)+thr*.5):(hd<=Math.min(s1,s2)-thr*.5);
-        var base=(v1+v2)/2,hgt=Math.abs(hd-base);
+        var okH=true;
+        var base=(v1+v2)/2,hgt=Math.abs(hd-base);okH=tH?(hd>=Math.max(s1,s2)+.3*hgt):(hd<=Math.min(s1,s2)-.3*hgt);
         var d1=P3.i-P1.i,d2=P5.i-P3.i,rt=d1/Math.max(1,d2);
-        if(P5.i-P1.i<=maxW(tf)*1.5&&hgt<=.4*Math.max(hd,base)&&okH&&Math.abs(s1-s2)<=.45*hgt&&rt>=.4&&rt<=2.5&&hgt>=thr*1.2){
+        if(P5.i-P1.i<=maxW(tf)*1.5&&hgt<=.4*Math.max(hd,base)&&okH&&Math.abs(s1-s2)<=.3*hgt&&rt>=.4&&rt<=2.5&&hgt>=thr*2){
           var slope=(v2-v1)/Math.max(1,P4.i-P2.i);
           var neckAt=function(x){return v1+slope*(x-P2.i)};
           var o3={k:tH?'hch':'hchi',piv:[P1,P2,P3,P4,P5],ini:P1.i,lines:[{a:[P1.i,P1.p],b:[P5.i,P5.p],r:'tops'}]};
           var lm3=tH?hd+tol*.4:hd-tol*.4;
-          var q3=45+25*(1-Math.abs(s1-s2)/(.45*hgt))+10*(1-Math.abs(Math.log(rt))/Math.log(2.5));
+          var q3=45+25*(1-Math.abs(s1-s2)/(.3*hgt))+10*(1-Math.abs(Math.log(rt))/Math.log(2.5));
           o3=fin(o3,tH,P5.i,neckAt,lm3,hd,tol*.2,P5.prov,q3);
           if(o3){
             var xe=Math.max(n-1,o3.brk||0);
@@ -335,6 +335,12 @@ function detecta(b,tf){
   res.forEach(function(x){
     if(x.obj==null)return;
     var st=x.brk!=null?b[x.brk][4]:P;x.objF=x.obj;x.obj=st+(x.obj-st)/2;
+    var up=x.estado==='broken'?x.brkDir==='alza':FDIR[x.k]==='alcista';
+    var ya=function(v){return up?P>=v:P<=v};
+    if(x.estado==='broken'&&ya(x.obj)){
+      if(ya(x.objF)){x.a=2;x.obj=null;x.objF=null}else{x.a=1;x.obj=x.objF;x.objF=null}
+    }
+    x.lines=x.lines.filter(function(l){return l.r!=='target'||x.obj!=null});
     x.lines.forEach(function(l){if(l.r==='target'){l.a[1]=x.obj;l.b[1]=x.obj}});
   });
   return res;
@@ -409,7 +415,8 @@ function estado(){
   else{
     var dd=x.estado==='broken'&&x.brkDir?(x.brkDir==='alza'?'alcista':'bajista'):FDIR[x.k];var ic=dd==='alcista'?'🟢':dd==='bajista'?'🔴':'🔵';
     h+=ic+' <b>'+FN[x.k]+'</b> · '+estTxt(x);
-    if(x.obj!=null&&x.estado!=='invalid')extra='Primer objetivo: '+fmt(x.obj)+' ('+pc(x.obj/P-1)+') · completo: '+fmt(x.objF)+' ('+pc(x.objF/P-1)+')';
+    if(x.a===2)extra='Objetivos de la figura ya alcanzados';
+    if(x.obj!=null&&x.estado!=='invalid')extra=x.a===1?'Primer objetivo ya alcanzado · siguiente: '+fmt(x.obj)+' ('+pc(x.obj/P-1)+')':'Primer objetivo: '+fmt(x.obj)+' ('+pc(x.obj/P-1)+')'+(x.objF!=null?' · completo: '+fmt(x.objF)+' ('+pc(x.objF/P-1)+')':'');
     if(PAT.length>1)extra+=(extra?'<br>':'')+'Hay '+(PAT.length-1)+' formaci'+(PAT.length>2?'ones':'ón')+' más en la tabla.';
   }
   if(ST.fallback)extra+=(extra?'<br>':'')+ST.fallback;
@@ -493,7 +500,7 @@ function dibuja(){
 function tabla(){
   var tb=$('tb');if(!PAT.length){tb.innerHTML='<tr><td colspan="4" style="color:var(--dim)">Sin formaciones claras.</td></tr>';return}
   tb.innerHTML=PAT.map(function(x,i){var dd=x.estado==='broken'&&x.brkDir?(x.brkDir==='alza'?'alcista':'bajista'):FDIR[x.k];var col=dd==='alcista'?'#22c55e':dd==='bajista'?'#ef4444':'#3b82f6';
-    return'<tr data-i="'+i+'" style="cursor:pointer'+(i===SEL?';background:var(--p2)':'')+'"><td><b>'+FN[x.k]+'</b><br><small style="color:var(--dim)">'+FDIR[x.k]+'</small></td><td><span class="bd" style="background:'+col+'">'+estTxt(x)+'</span></td><td class="num">'+x.q+'</td><td class="num">'+(x.obj!=null&&x.estado!=='invalid'?fmt(x.obj)+'<br><small style="color:var(--dim)">'+pc(x.obj/PX-1)+' · completo '+fmt(x.objF)+'</small>':'—')+'</td></tr>'}).join('');
+    return'<tr data-i="'+i+'" style="cursor:pointer'+(i===SEL?';background:var(--p2)':'')+'"><td><b>'+FN[x.k]+'</b><br><small style="color:var(--dim)">'+FDIR[x.k]+'</small></td><td><span class="bd" style="background:'+col+'">'+estTxt(x)+'</span></td><td class="num">'+x.q+'</td><td class="num">'+(x.obj!=null&&x.estado!=='invalid'?fmt(x.obj)+'<br><small style="color:var(--dim)">'+pc(x.obj/PX-1)+(x.a===1?' · 1.º alcanzado':(x.objF!=null?' · completo '+fmt(x.objF):''))+'</small>':(x.a===2?'alcanzados':'—'))+'</td></tr>'}).join('');
 }
 $('tb').onclick=function(e){var t=e.target;while(t&&t!==this&&!t.getAttribute('data-i'))t=t.parentNode;var i=t&&t.getAttribute&&t.getAttribute('data-i');if(i==null)return;SEL=+i;tabla();dibuja()};
 // ---- controles ----
