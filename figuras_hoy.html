@@ -94,7 +94,7 @@ function pinta(){
   $('ls').innerHTML=r.slice(0,120).map(function(x){
     var cl=x.d==='alcista'?'up':x.d==='bajista'?'dn':'ne',ic=x.d==='alcista'?'▲':x.d==='bajista'?'▼':'◆';
     var est=x.e==='broken'?'ruptura '+(x.d==='alcista'?'al alza':'a la baja')+(x.hace>0?' hace '+x.hace+' vela'+(x.hace>1?'s':''):' en la última vela'):'en formación'+(x.nv!=null?' · cuello '+fmt(x.nv):'');
-    var ob=x.o!=null?'Primer objetivo '+fmt(x.o)+' ('+pc(x.o/x.p-1)+')'+(x.of!=null?' · completo '+fmt(x.of):''):'';
+    var ob=x.a===2?'Objetivos ya alcanzados':x.o!=null?(x.a===1?'1.º objetivo alcanzado · siguiente '+fmt(x.o)+' ('+pc(x.o/x.p-1)+')':'Primer objetivo '+fmt(x.o)+' ('+pc(x.o/x.p-1)+')'+(x.of!=null?' · completo '+fmt(x.of):'')):'';//'Primer objetivo '+fmt(x.o)+' ('+pc(x.o/x.p-1)+')'+(x.of!=null?' · completo '+fmt(x.of):''):'';
     return '<a class="it2" href="formaciones.html?s='+encodeURIComponent(x.s)+'&tf='+x.tf+'"><div class="r1"><span><b>'+x.n+'</b> · '+TF[x.tf]+'</span><span class="'+cl+'"><b>'+ic+' '+x.d+'</b></span></div><div style="margin-top:3px">'+FN[x.k]+' · '+est+'</div><small>Calidad '+x.q+(ob?' · '+ob:'')+'</small></a>';
   }).join('')||'<div class="it2" style="color:var(--dim)">Nada con esos filtros.</div>';
 }
