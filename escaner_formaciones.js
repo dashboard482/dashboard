@@ -29,6 +29,7 @@ for (const [sym, nom, grp] of lista) {
       const dir = x.estado === 'broken' && x.brkDir ? (x.brkDir === 'alza' ? 'alcista' : 'bajista') : detecta.FDIR[x.k];
       out.push({
         s: sym, n: nom, g: grp, tf, k: x.k, e: x.estado, q: x.q, d: dir,
+        a: x.a||0,
         hace: x.estado === 'broken' ? n - 1 - x.brk : null,
         p: P,
         o: x.obj != null ? +x.obj.toPrecision(6) : null,
