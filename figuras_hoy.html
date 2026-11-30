@@ -89,7 +89,8 @@ function pinta(){
   chips('fe',[['*','Todas'],['broken','Rotas'],['forming','En formación']],'e');
   chips('fd',[['*','Cualquier sentido'],['alcista','Alcistas'],['bajista','Bajistas'],['neutra','Neutras']],'d');
   var q=S.q.toLowerCase();
-  var r=F.filter(function(x){return(S.tf==='*'||x.tf===S.tf)&&(S.e==='*'||x.e===S.e)&&(S.d==='*'||x.d===S.d)&&(!q||x.n.toLowerCase().indexOf(q)>=0||x.s.toLowerCase().indexOf(q)>=0)});
+  var pri=function(x){return x.e==='broken'?(x.hace<=5?0:2):1};
+  var r=F.filter(function(x){return(S.tf==='*'||x.tf===S.tf)&&(S.e==='*'||x.e===S.e)&&(S.d==='*'||x.d===S.d)&&(!q||x.n.toLowerCase().indexOf(q)>=0||x.s.toLowerCase().indexOf(q)>=0)}).sort(function(a,b){return pri(a)-pri(b)||(pri(a)===0?a.hace-b.hace:0)||b.q-a.q});
   $('inf').textContent=r.length+' formaciones'+(T?' · actualizado '+new Date(T*1000).toLocaleString('es-ES',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'');
   $('ls').innerHTML=r.slice(0,120).map(function(x){
     var cl=x.d==='alcista'?'up':x.d==='bajista'?'dn':'ne',ic=x.d==='alcista'?'▲':x.d==='bajista'?'▼':'◆';
