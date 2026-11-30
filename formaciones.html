@@ -76,6 +76,7 @@ var BIN={'BTC-USD':'BTCUSDT','ETH-USD':'ETHUSDT','SOL-USD':'SOLUSDT','BNB-USD':'
 var $=function(i){return document.getElementById(i)};
 var ST={sym:'BTC-USD',tf:'d',nb:{'1':200,h:180,d:160,w:104}};
 try{var g=JSON.parse(localStorage.getItem('fm.st')||'null');if(g&&g.sym&&g.tf)ST.sym=g.sym,ST.tf=g.tf}catch(e){}
+try{var qs=new URLSearchParams(location.search),qa=qs.get('s'),qt=qs.get('tf');if(qa&&LISTA.some(function(x){return x[0]===qa}))ST.sym=qa;if(qt&&/^(1|h|d|w)$/.test(qt))ST.tf=qt}catch(e){}
 function guarda(){try{localStorage.setItem('fm.st',JSON.stringify({sym:ST.sym,tf:ST.tf}))}catch(e){}}
 var PAT=[],SEL=0,D={w:null,d:null,h:null,'1':null},CUR='d',PX=null,LIVE=false,BARS=[],WS=null,POLL=null,TOK=0;
 function nombre(s){return s.replace(/[^A-Za-z0-9]+/g,'_')}
