@@ -150,7 +150,7 @@ function fPiv(b,pv,thr,tf,out){
       var top=A.h,avg=(A.p+C.p)/2,neck=B.p,depth=Math.abs(avg-neck);
       if(depth>=thr&&depth<=.35*avg&&C.i-A.i<=maxW(tf)){
         var lim=top?Math.max(A.p,C.p)+tol*.6:Math.min(A.p,C.p)-tol*.6;
-        var o={k:top?'dt':'ds',piv:[A,B,C],ini:A.i,lines:[{a:[A.i,neck],b:[n-1,neck],r:'neck'}]};
+        var o={k:top?'dt':'ds',piv:[A,B,C],ini:A.i,lines:[{a:[A.i,neck],b:[n-1,neck],r:'neck'},{a:[A.i,A.p],b:[C.i,C.p],r:'tops'}]};
         var q0=40+30*(1-Math.abs(A.p-C.p)/tol)+(C.i-A.i>=10?10:5);
         o=fin(o,top,C.i,function(){return neck},lim,avg,tol*.2,C.prov,q0);
         if(o){
@@ -172,7 +172,7 @@ function fPiv(b,pv,thr,tf,out){
           var nk=tp?Math.min(ls[0],ls[1]):Math.max(ls[0],ls[1]),av=(mxh+mnh)/2,dp=Math.abs(av-nk);
           if(dp>=thr&&dp<=.35*av&&P5.i-P1.i<=maxW(tf)){
             var lm=tp?mxh+tol*.6:mnh-tol*.6;
-            var o2={k:tp?'tt':'ts',piv:[P1,P2,P3,P4,P5],ini:P1.i,lines:[{a:[P1.i,nk],b:[n-1,nk],r:'neck'}]};
+            var o2={k:tp?'tt':'ts',piv:[P1,P2,P3,P4,P5],ini:P1.i,lines:[{a:[P1.i,nk],b:[n-1,nk],r:'neck'},{a:[P1.i,P1.p],b:[P5.i,P5.p],r:'tops'}]};
             var q2=50+25*(1-(mxh-mnh)/tol)+10;
             o2=fin(o2,tp,P5.i,function(){return nk},lm,av,tol*.2,P5.prov,q2);
             if(o2){
@@ -235,6 +235,7 @@ function fReglas(b,pv,thr,tf,out){
     else if(dU>=flat&&dL>=flat){k=r<.75?'cua':(r<=1.35?'cha':null)}
     else if(dU<=-flat&&dL<=-flat){k=r<.75?'cud':(r<=1.35?'chd':null)}
     if(!k)continue;
+    if(k!=='rec'&&k!=='cha'&&k!=='chd'&&seg.length<6)continue;
     // estado
     var st='forming',bk=null,bd=null,c;
     for(c=i1+1;c<n;c++){
