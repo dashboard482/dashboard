@@ -60,7 +60,7 @@ details.ex[open] summary::after{content:'▴'}
 <details class="ex"><summary>ℹ️ ¿Cómo se detecta y cómo se lee?</summary>
 <div class="it"><u>Qué hace</u>: busca en las velas los máximos y mínimos importantes (zigzag) y comprueba si encajan con una figura clásica: doble/triple techo o suelo, hombro-cabeza-hombro (y su inverso), triángulos, cuñas, canales, rectángulos y banderas. Se muestran como mucho las 6 mejores; toca una fila de la tabla para dibujarla en el gráfico.</div>
 <div class="it"><u>Estados</u>: <u>En formación</u> = la figura existe pero el precio aún no ha salido de ella. <u>Ruptura</u> = una vela ha cerrado fuera de la línea clave (cuello o borde) y se dibuja el objetivo. <u>Invalidada</u> = el precio fue en contra y la figura ya no vale.</div>
-<div class="it"><u>Objetivo</u>: distancia de la figura (altura del doble techo, de la cabeza al cuello, ancho del triángulo, mástil de la bandera) proyectada desde la ruptura. Es una regla clásica, no una garantía.</div>
+<div class="it"><u>Objetivo</u>: se muestra el primer objetivo (mitad del recorrido) y el completo en la tabla. Distancia de la figura (altura del doble techo, de la cabeza al cuello, ancho del triángulo, mástil de la bandera) proyectada desde la ruptura. Es una regla clásica, no una garantía.</div>
 <div class="it"><u>Calidad</u> (0–100): lo simétricos que son los picos, cuántos toques tiene y si ya hay ruptura confirmada. Por debajo de 40 no se muestra.</div>
 <div class="it"><u>Colores</u>: verde = figura alcista, rojo = bajista, azul = neutra. Línea ámbar discontinua = cuello. Línea punteada = objetivo. Gestos igual que en Soportes y resistencias: arrastra, pellizca, doble toque para volver.</div>
 </details>
@@ -270,7 +270,7 @@ function fBandera(b,pv,thr,a,tf,out){
     for(c0=s0;c0<B.i;c0++){if(up?b[c0][3]<b[ai][3]||ai===B.i:b[c0][2]>b[ai][2]||ai===B.i)ai=c0}
     if(ai===B.i)continue;
     var A={i:ai,p:up?b[ai][3]:b[ai][2],h:!up},leg=Math.abs(B.p-A.p),dur=B.i-A.i;
-    if(leg<Math.max(4*a,thr*2.5)||dur<2)continue;
+    if(leg<Math.max(4*a,thr*2.5)||dur<2||dur>25)continue;
     var e=B.i;
     if(n-1-e<4||n-1-e>45)continue;
     var res=null,k;
@@ -322,13 +322,20 @@ function detecta(b,tf){
       var o=Math.min(z.fin,x.fin)-Math.max(z.ini,x.ini),l=Math.max(z.fin,x.fin)-Math.min(z.ini,x.ini);
       return o>0&&o/l>.5;
     });
-    if(!dup&&x.q>=40)res.push(x);
+    var min=/^(tra|trd|trs|cua|cud)$/.test(x.k)?52:40;
+    if(!dup&&x.q>=min)res.push(x);
   });
   res.sort(function(x,y){
     var ra=function(z){return (z.estado==='invalid'?-30:0)+z.q+(z.estado==='broken'?5:0)-(n-1-z.fin)*.3};
     return ra(y)-ra(x);
   });
-  return res.slice(0,6);
+  res=res.slice(0,6);
+  res.forEach(function(x){
+    if(x.obj==null)return;
+    var st=x.brk!=null?b[x.brk][4]:P;x.objF=x.obj;x.obj=st+(x.obj-st)/2;
+    x.lines.forEach(function(l){if(l.r==='target'){l.a[1]=x.obj;l.b[1]=x.obj}});
+  });
+  return res;
 }
 /*FIN*/
 
@@ -400,7 +407,7 @@ function estado(){
   else{
     var dd=x.estado==='broken'&&x.brkDir?(x.brkDir==='alza'?'alcista':'bajista'):FDIR[x.k];var ic=dd==='alcista'?'🟢':dd==='bajista'?'🔴':'🔵';
     h+=ic+' <b>'+FN[x.k]+'</b> · '+estTxt(x);
-    if(x.obj!=null&&x.estado!=='invalid')extra='Objetivo si se cumple: '+fmt(x.obj)+' ('+pc(x.obj/P-1)+')';
+    if(x.obj!=null&&x.estado!=='invalid')extra='Primer objetivo: '+fmt(x.obj)+' ('+pc(x.obj/P-1)+') · completo: '+fmt(x.objF)+' ('+pc(x.objF/P-1)+')';
     if(PAT.length>1)extra+=(extra?'<br>':'')+'Hay '+(PAT.length-1)+' formaci'+(PAT.length>2?'ones':'ón')+' más en la tabla.';
   }
   if(ST.fallback)extra+=(extra?'<br>':'')+ST.fallback;
@@ -410,7 +417,7 @@ function estTxt(x){
   var n=BARS.length;
   if(x.estado==='broken'){var d=n-1-x.brk;return 'ruptura '+(x.brkDir==='alza'?'al alza':'a la baja')+' confirmada'+(d>0?' hace '+d+' vela'+(d>1?'s':''):' en la última vela')}
   if(x.estado==='invalid')return 'invalidada';
-  return 'en formación'+(x.nivel!=null&&(x.k==='dt'||x.k==='ds'||x.k==='tt'||x.k==='ts'||x.k==='hch'||x.k==='hchi')?' · cuello '+fmt(x.nivel):'');
+  return 'en formación'+(x.nivel!=null&&(x.k==='dt'||x.k==='ds'||x.k==='tt'||x.k==='ts'||x.k==='hch'||x.k==='hchi')?' · cuello '+fmt(x.nivel)+(Math.abs(PX/x.nivel-1)<.015?' · pegado al cuello, a punto de decidirse':''):'');
 }
 // ---- gráfico ----
 var V={cw:6,right:0,auto:true,ylo:0,yhi:1},GEO={L:6,R:58,T:8,B:22,W:340,H:360};
@@ -484,7 +491,7 @@ function dibuja(){
 function tabla(){
   var tb=$('tb');if(!PAT.length){tb.innerHTML='<tr><td colspan="4" style="color:var(--dim)">Sin formaciones claras.</td></tr>';return}
   tb.innerHTML=PAT.map(function(x,i){var dd=x.estado==='broken'&&x.brkDir?(x.brkDir==='alza'?'alcista':'bajista'):FDIR[x.k];var col=dd==='alcista'?'#22c55e':dd==='bajista'?'#ef4444':'#3b82f6';
-    return'<tr data-i="'+i+'" style="cursor:pointer'+(i===SEL?';background:var(--p2)':'')+'"><td><b>'+FN[x.k]+'</b><br><small style="color:var(--dim)">'+FDIR[x.k]+'</small></td><td><span class="bd" style="background:'+col+'">'+estTxt(x)+'</span></td><td class="num">'+x.q+'</td><td class="num">'+(x.obj!=null&&x.estado!=='invalid'?fmt(x.obj)+'<br><small style="color:var(--dim)">'+pc(x.obj/PX-1)+'</small>':'—')+'</td></tr>'}).join('');
+    return'<tr data-i="'+i+'" style="cursor:pointer'+(i===SEL?';background:var(--p2)':'')+'"><td><b>'+FN[x.k]+'</b><br><small style="color:var(--dim)">'+FDIR[x.k]+'</small></td><td><span class="bd" style="background:'+col+'">'+estTxt(x)+'</span></td><td class="num">'+x.q+'</td><td class="num">'+(x.obj!=null&&x.estado!=='invalid'?fmt(x.obj)+'<br><small style="color:var(--dim)">'+pc(x.obj/PX-1)+' · completo '+fmt(x.objF)+'</small>':'—')+'</td></tr>'}).join('');
 }
 $('tb').onclick=function(e){var t=e.target;while(t&&t!==this&&!t.getAttribute('data-i'))t=t.parentNode;var i=t&&t.getAttribute&&t.getAttribute('data-i');if(i==null)return;SEL=+i;tabla();dibuja()};
 // ---- controles ----
