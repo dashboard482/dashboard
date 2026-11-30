@@ -24,8 +24,13 @@ for (const [sym, nom, grp] of lista) {
     let pats = [];
     try { pats = detecta.detecta(b, tf); } catch (e) { console.log('error', sym, tf, e.message); }
     const n = b.length;
+    let uno = false;
     for (const x of pats) {
-      if (x.q < 55 || x.estado === 'invalid') continue;
+      if (uno) break;
+      if (x.q < 65 || x.estado === 'invalid' || x.a === 2) continue;
+      const fin = x.objF != null ? x.objF : x.obj;
+      if (fin != null && Math.abs(fin / P - 1) < 0.03) continue;
+      uno = true;
       const dir = x.estado === 'broken' && x.brkDir ? (x.brkDir === 'alza' ? 'alcista' : 'bajista') : detecta.FDIR[x.k];
       out.push({
         s: sym, n: nom, g: grp, tf, k: x.k, e: x.estado, q: x.q, d: dir,
