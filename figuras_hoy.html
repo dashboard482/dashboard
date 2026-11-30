@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0d1117">
+<title>Figuras de hoy · Hub Financiero</title>
+<style>
+:root{--bg:#0d1117;--pn:#131722;--p2:#1a1e29;--bd:#2a2e39;--ink:#d1d4dc;--st:#f0f3fa;--dim:#8a8d99;--ac:#3b82f6;--ok:#22c55e;--no:#ef4444;--wa:#f59e0b;color-scheme:dark}
+@media(prefers-color-scheme:light){:root{--bg:#f3f5f9;--pn:#fff;--p2:#eef1f7;--bd:#dde1ea;--ink:#363a45;--st:#0e1117;--dim:#6b6f7c;--ac:#2563eb;--ok:#16a34a;--no:#dc2626;--wa:#d97706;color-scheme:light}}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;-webkit-font-smoothing:antialiased}
+.wrap{max-width:820px;margin:0 auto;padding:calc(12px + env(safe-area-inset-top,0px) + var(--tgtop,0px)) 12px calc(30px + env(safe-area-inset-bottom,0px))}
+header{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.btn{font:inherit;cursor:pointer;border:1px solid var(--bd);background:var(--p2);color:var(--st);border-radius:8px;padding:7px 12px;font-size:13px;font-weight:600;text-decoration:none;display:inline-flex;align-items:center}
+.btn.x{background:#000;color:#fff;border-color:#333}
+h1{font-size:18px;margin:14px 0 4px;color:var(--st)}
+.sub{font-size:12.5px;color:var(--dim);line-height:1.55}
+.ctl{display:flex;gap:6px;margin-top:12px;align-items:center;flex-wrap:wrap}
+.sel{font:inherit;font-size:14px;font-weight:600;background:var(--p2);color:var(--st);border:1px solid var(--bd);border-radius:10px;padding:9px 10px;flex:1;min-width:100px;text-align:left;cursor:pointer;display:flex;justify-content:space-between}
+.sel::after{content:'▾';color:var(--dim)}
+#pk{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:50;display:none;align-items:flex-start;justify-content:center;padding:calc(10px + env(safe-area-inset-top,0px) + var(--tgtop,0px)) 10px 10px}
+#pk.on{display:flex}
+#pk .bx{background:var(--pn);border:1px solid var(--bd);border-radius:14px;width:100%;max-width:520px;max-height:100%;display:flex;flex-direction:column;overflow:hidden}
+#pk input{font:inherit;font-size:16px;margin:10px;padding:10px;border-radius:10px;border:1px solid var(--bd);background:var(--p2);color:var(--st)}
+#pl{overflow-y:auto;-webkit-overflow-scrolling:touch;flex:1}
+#pl .g{font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.05em;color:var(--dim);padding:8px 12px 4px}
+#pl .o{padding:11px 14px;border-top:1px solid var(--bd);font-size:14px;color:var(--st);cursor:pointer}
+#pl .o:active{background:var(--p2)}
+.tab{flex:none;font:inherit;font-size:13px;font-weight:700;border:1px solid var(--bd);background:var(--p2);color:var(--ink);border-radius:16px;padding:7px 10px;cursor:pointer}
+.tab.on{background:var(--ac);border-color:var(--ac);color:#fff}
+.card{background:var(--pn);border:1px solid var(--bd);border-radius:12px;padding:12px;margin-top:12px}
+#est{font-size:14.5px;line-height:1.5;color:var(--st);font-weight:600}
+#est small{display:block;font-weight:400;color:var(--dim);font-size:12px;margin-top:3px}
+.live{display:inline-block;font-size:11px;font-weight:800;border-radius:10px;padding:2px 8px;margin-left:6px;vertical-align:1px}
+.live.on{background:rgba(34,197,94,.18);color:var(--ok)}.live.off{background:rgba(245,158,11,.18);color:var(--wa)}
+canvas{display:block;width:100%;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
+.zm{display:flex;gap:6px;justify-content:flex-end;margin-top:8px;align-items:center;font-size:12px;color:var(--dim)}
+.zm .btn{padding:4px 11px}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{font-size:11px;text-transform:uppercase;letter-spacing:.04em;color:var(--dim);text-align:left;padding:4px 4px}
+td{padding:7px 4px;border-top:1px solid var(--bd)}
+.bd{font-size:11px;font-weight:700;border-radius:8px;padding:2px 7px;color:#fff}
+.num{text-align:right}
+details.ex{background:var(--pn);border:1px solid var(--bd);border-radius:12px;margin-top:12px}
+details.ex summary{cursor:pointer;padding:12px;font-weight:700;font-size:14px;color:var(--st);list-style:none}
+details.ex summary::-webkit-details-marker{display:none}
+details.ex summary::after{content:'▾';float:right;color:var(--dim)}
+details.ex[open] summary::after{content:'▴'}
+.ex .it{padding:10px 12px;border-top:1px solid var(--bd);font-size:13px;line-height:1.55}
+.ex .it u{text-decoration:none;font-weight:700;color:var(--st)}
+.note{font-size:11.5px;color:var(--dim);line-height:1.55;margin-top:14px}
+</style>
+<style>
+.fl{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.it2{display:block;text-decoration:none;color:inherit;background:var(--pn);border:1px solid var(--bd);border-radius:12px;padding:10px 12px;margin-top:8px}
+.it2 b{color:var(--st)}
+.it2 .r1{display:flex;justify-content:space-between;gap:8px;align-items:center}
+.it2 small{color:var(--dim);display:block;margin-top:3px;line-height:1.5}
+.up{color:#22c55e}.dn{color:#ef4444}.ne{color:#3b82f6}
+#q{font:inherit;font-size:14px;background:var(--p2);color:var(--st);border:1px solid var(--bd);border-radius:10px;padding:9px 10px;width:100%;margin-top:10px}
+</style></head><body>
+<div class="wrap">
+<header><a class="btn" href="index.html">← Hub</a><button class="btn x" id="shx" type="button">𝕏 Compartir</button></header>
+<h1>🔭 Figuras de hoy</h1>
+<div class="sub">Un escáner que revisa los 178 activos del Hub (semanal, diario y 4H) y lista las formaciones que hay ahora: dobles techos y suelos, hombro-cabeza-hombro, triángulos, cuñas, banderas... Toca una para verla dibujada.</div>
+<input id="q" placeholder="Buscar activo…" autocomplete="off">
+<div class="ctl" style="margin-top:8px" id="fm"></div>
+<div class="ctl" style="margin-top:6px" id="fe"></div>
+<div class="ctl" style="margin-top:6px" id="fd"></div>
+<div class="sub" id="inf" style="margin-top:10px"></div>
+<div id="ls"></div>
+<div class="note">Detección automática y aproximada, recalculada cada pocas horas con las velas guardadas. Muchas figuras fallan o se rompen a medias. Gratis, sin registrarte. Informativo, no es consejo financiero.</div>
+</div>
+<script src="telegram.js" defer></script>
+<script>
+(function(){
+'use strict';
+var $=function(i){return document.getElementById(i)};
+var FN={dt:'Doble techo',ds:'Doble suelo',tt:'Triple techo',ts:'Triple suelo',hch:'Hombro-cabeza-hombro',hchi:'H-C-H invertido',tra:'Triángulo ascendente',trd:'Triángulo descendente',trs:'Triángulo simétrico',cua:'Cuña ascendente',cud:'Cuña descendente',cha:'Canal alcista',chd:'Canal bajista',rec:'Rectángulo',bda:'Bandera alcista',bdb:'Bandera bajista'};
+var TF={w:'Semanal',d:'Diario',h:'4H'};
+var F=[],T=0,S={tf:'*',e:'*',d:'*',q:''};
+function fmt(p){if(p==null)return '—';if(p>=1000)return p.toLocaleString('es-ES',{maximumFractionDigits:0});if(p>=10)return p.toLocaleString('es-ES',{maximumFractionDigits:2});if(p>=1)return p.toLocaleString('es-ES',{maximumFractionDigits:3});return p.toLocaleString('es-ES',{maximumFractionDigits:5})}
+function pc(x){return(x>=0?'+':'−')+Math.abs(x*100).toLocaleString('es-ES',{maximumFractionDigits:1})+' %'}
+function chips(id,arr,key){
+  $(id).innerHTML=arr.map(function(a){return '<button class="tab'+(S[key]===a[0]?' on':'')+'" data-v="'+a[0]+'" type="button">'+a[1]+'</button>'}).join('');
+  $(id).onclick=function(e){var v=e.target.getAttribute&&e.target.getAttribute('data-v');if(v==null)return;S[key]=v;pinta()};
+}
+function pinta(){
+  chips('fm',[['*','Todos'],['w','Semanal'],['d','Diario'],['h','4H']],'tf');
+  chips('fe',[['*','Todas'],['broken','Rotas'],['forming','En formación']],'e');
+  chips('fd',[['*','Cualquier sentido'],['alcista','Alcistas'],['bajista','Bajistas'],['neutra','Neutras']],'d');
+  var q=S.q.toLowerCase();
+  var r=F.filter(function(x){return(S.tf==='*'||x.tf===S.tf)&&(S.e==='*'||x.e===S.e)&&(S.d==='*'||x.d===S.d)&&(!q||x.n.toLowerCase().indexOf(q)>=0||x.s.toLowerCase().indexOf(q)>=0)});
+  $('inf').textContent=r.length+' formaciones'+(T?' · actualizado '+new Date(T*1000).toLocaleString('es-ES',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'');
+  $('ls').innerHTML=r.slice(0,120).map(function(x){
+    var cl=x.d==='alcista'?'up':x.d==='bajista'?'dn':'ne',ic=x.d==='alcista'?'▲':x.d==='bajista'?'▼':'◆';
+    var est=x.e==='broken'?'ruptura '+(x.d==='alcista'?'al alza':'a la baja')+(x.hace>0?' hace '+x.hace+' vela'+(x.hace>1?'s':''):' en la última vela'):'en formación'+(x.nv!=null?' · cuello '+fmt(x.nv):'');
+    var ob=x.o!=null?'Primer objetivo '+fmt(x.o)+' ('+pc(x.o/x.p-1)+')'+(x.of!=null?' · completo '+fmt(x.of):''):'';
+    return '<a class="it2" href="formaciones.html?s='+encodeURIComponent(x.s)+'&tf='+x.tf+'"><div class="r1"><span><b>'+x.n+'</b> · '+TF[x.tf]+'</span><span class="'+cl+'"><b>'+ic+' '+x.d+'</b></span></div><div style="margin-top:3px">'+FN[x.k]+' · '+est+'</div><small>Calidad '+x.q+(ob?' · '+ob:'')+'</small></a>';
+  }).join('')||'<div class="it2" style="color:var(--dim)">Nada con esos filtros.</div>';
+}
+$('q').oninput=function(){S.q=this.value.trim();pinta()};
+fetch('formaciones.json?'+Date.now()).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(j){F=j.f||[];T=j.t||0;pinta()}).catch(function(){pinta();$('inf').textContent='Aún no hay datos: el escáner se ejecuta cada pocas horas. Si acabas de subirlo, lánzalo a mano desde Actions.'});
+var WEB='https://dashboard482.github.io/dashboard/figuras_hoy.html';
+function abrir(u){try{if(window.Telegram&&Telegram.WebApp&&Telegram.WebApp.openLink)return Telegram.WebApp.openLink(u)}catch(e){}window.open(u,'_blank')}
+$('shx').onclick=function(){abrir('https://twitter.com/intent/tweet?text='+encodeURIComponent('🔭 Figuras de hoy: un escáner que busca dobles techos, hombro-cabeza-hombro y triángulos en 178 activos\n🆓 Gratis, sin registrarte en nada: solo ganas de enseñar\nHub Financiero 👉 ')+'&url='+encodeURIComponent(WEB))};
+pinta();
+})();
+</script></body></html>
