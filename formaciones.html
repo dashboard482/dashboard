@@ -325,6 +325,7 @@ function detecta(b,tf){
       return o>0&&o/l>.5;
     });
     var min=/^(tra|trd|trs|cua|cud)$/.test(x.k)?52:40;
+    if(x.estado==='invalid'&&x.q<55)return;
     if(!dup&&x.q>=min)res.push(x);
   });
   res.sort(function(x,y){
