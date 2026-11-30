@@ -117,6 +117,7 @@ var FN={dt:'Doble techo',ds:'Doble suelo',tt:'Triple techo',ts:'Triple suelo',hc
  cha:'Canal alcista',chd:'Canal bajista',rec:'Rectángulo (rango lateral)',bda:'Bandera alcista',bdb:'Bandera bajista'};
 var FDIR={dt:'bajista',ds:'alcista',tt:'bajista',ts:'alcista',hch:'bajista',hchi:'alcista',tra:'alcista',trd:'bajista',trs:'neutra',cua:'bajista',cud:'alcista',cha:'alcista',chd:'bajista',rec:'neutra',bda:'alcista',bdb:'bajista'};
 function clamp100(x){return Math.max(0,Math.min(100,Math.round(x)))}
+function maxW(tf){return tf==='w'?70:tf==='d'?100:90}
 function edad(tf){return tf==='w'?20:tf==='d'?30:40}
 // ---- dobles, triples, HCH ----
 function fPiv(b,pv,thr,tf,out){
@@ -124,7 +125,9 @@ function fPiv(b,pv,thr,tf,out){
   function est(top,neckAt,hiLim,loLim,from,tolB){ // devuelve {st,k}
     for(var k=from+1;k<n;k++){
       var nk=neckAt(k);
-      if(top?b[k][4]<nk-tolB:b[k][4]>nk+tolB)return{st:'broken',k:k};
+      if(top?b[k][4]<nk-tolB:b[k][4]>nk+tolB){
+        for(var q=k+1;q<n;q++){var nq=neckAt(q);if(top?b[q][4]>nq+thr*.5:b[q][4]<nq-thr*.5)return{st:'invalid',k:q};}
+        return{st:'broken',k:k};}
       if(top?b[k][2]>hiLim:b[k][3]<loLim)return{st:'invalid',k:k};
     }
     return{st:'forming',k:null};
@@ -145,7 +148,7 @@ function fPiv(b,pv,thr,tf,out){
     // dobles
     if(A.h===C.h&&A.h!==B.h&&C.i-A.i>=6&&Math.abs(A.p-C.p)<=tol){
       var top=A.h,avg=(A.p+C.p)/2,neck=B.p,depth=Math.abs(avg-neck);
-      if(depth>=thr){
+      if(depth>=thr&&depth<=.35*avg&&C.i-A.i<=maxW(tf)){
         var lim=top?Math.max(A.p,C.p)+tol*.6:Math.min(A.p,C.p)-tol*.6;
         var o={k:top?'dt':'ds',piv:[A,B,C],ini:A.i,lines:[{a:[A.i,neck],b:[n-1,neck],r:'neck'}]};
         var q0=40+30*(1-Math.abs(A.p-C.p)/tol)+(C.i-A.i>=10?10:5);
@@ -167,7 +170,7 @@ function fPiv(b,pv,thr,tf,out){
         var ls=[P2.p,P4.p];
         if(mxh-mnh<=tol&&Math.abs(ls[0]-ls[1])<=tol*1.3){
           var nk=tp?Math.min(ls[0],ls[1]):Math.max(ls[0],ls[1]),av=(mxh+mnh)/2,dp=Math.abs(av-nk);
-          if(dp>=thr){
+          if(dp>=thr&&dp<=.35*av&&P5.i-P1.i<=maxW(tf)){
             var lm=tp?mxh+tol*.6:mnh-tol*.6;
             var o2={k:tp?'tt':'ts',piv:[P1,P2,P3,P4,P5],ini:P1.i,lines:[{a:[P1.i,nk],b:[n-1,nk],r:'neck'}]};
             var q2=50+25*(1-(mxh-mnh)/tol)+10;
@@ -187,7 +190,7 @@ function fPiv(b,pv,thr,tf,out){
         var okH=tH?(hd>=Math.max(s1,s2)+thr*.5):(hd<=Math.min(s1,s2)-thr*.5);
         var base=(v1+v2)/2,hgt=Math.abs(hd-base);
         var d1=P3.i-P1.i,d2=P5.i-P3.i,rt=d1/Math.max(1,d2);
-        if(okH&&Math.abs(s1-s2)<=.45*hgt&&rt>=.4&&rt<=2.5&&hgt>=thr*1.2){
+        if(P5.i-P1.i<=maxW(tf)*1.5&&hgt<=.4*Math.max(hd,base)&&okH&&Math.abs(s1-s2)<=.45*hgt&&rt>=.4&&rt<=2.5&&hgt>=thr*1.2){
           var slope=(v2-v1)/Math.max(1,P4.i-P2.i);
           var neckAt=function(x){return v1+slope*(x-P2.i)};
           var o3={k:tH?'hch':'hchi',piv:[P1,P2,P3,P4,P5],ini:P1.i,lines:[]};
@@ -244,7 +247,7 @@ function fReglas(b,pv,thr,tf,out){
     }else if(n-1-bk>age/2)continue;
     var q=35+Math.min(20,5*(seg.length-4))+20*(1-mr/tolFit)+Math.min(10,L/(age/3))+(st==='broken'?10:0)+((k==='tra'||k==='trd'||k==='trs')&&r>.2&&r<.7?5:0);
     var o={k:k,piv:seg,ini:i0,fin:bk!=null?bk:n-1,estado:st,brk:bk,brkDir:bd,q:clamp100(q),w0:w0};
-    var xe=Math.max(n-1,bk||0),x0=i0;
+    var xe=bk!=null?bk:n-1,x0=i0;
     o.lines=[{a:[x0,U(x0)],b:[xe,U(xe)],r:'sup'},{a:[x0,Lo(x0)],b:[xe,Lo(xe)],r:'inf'}];
     o.nivel=null;
     o.nivSup=U(n-1);o.nivInf=Lo(n-1);
@@ -292,7 +295,7 @@ function fBandera(b,pv,thr,a,tf,out){
     var ref=res.k!=null?res.k:n-1;
     if(n-1-ref>(res.st==='forming'?age:age/2))continue;
     if(res.st==='invalid'&&n-1-ref>10)continue;
-    var xe=Math.max(n-1,res.k||0),q=45+Math.min(15,leg/a)+15*(1-res.ret/.5)+(res.st==='broken'?15:0)-(res.st==='invalid'?25:0);
+    var xe=res.k!=null?res.k:n-1,q=45+Math.min(15,leg/a)+15*(1-res.ret/.5)+(res.st==='broken'?15:0)-(res.st==='invalid'?25:0);
     var o={k:up?'bda':'bdb',piv:[A,B],ini:A.i,fin:ref,estado:res.st,brk:res.k,brkDir:res.st==='broken'?(up?'alza':'baja'):null,q:clamp100(q),
       lines:[{a:[A.i,A.p],b:[B.i,B.p],r:'pole'},{a:[e+1,res.U(e+1)],b:[xe,res.U(xe)],r:'sup'},{a:[e+1,res.L(e+1)],b:[xe,res.L(xe)],r:'inf'}]};
     o.nivSup=res.U(n-1);o.nivInf=res.L(n-1);
@@ -395,10 +398,10 @@ function estado(){
   var x=PAT[0],extra='';
   if(!x)h+='🔍 Sin formaciones claras en este marco';
   else{
-    var ic=FDIR[x.k]==='alcista'?'🟢':FDIR[x.k]==='bajista'?'🔴':'🔵';
+    var dd=x.estado==='broken'&&x.brkDir?(x.brkDir==='alza'?'alcista':'bajista'):FDIR[x.k];var ic=dd==='alcista'?'🟢':dd==='bajista'?'🔴':'🔵';
     h+=ic+' <b>'+FN[x.k]+'</b> · '+estTxt(x);
     if(x.obj!=null&&x.estado!=='invalid')extra='Objetivo si se cumple: '+fmt(x.obj)+' ('+pc(x.obj/P-1)+')';
-    if(PAT.length>1)extra+=(extra?'<br>':'')+'Hay '+(PAT.length-1)+' formación'+(PAT.length>2?'es':'')+' más en la tabla.';
+    if(PAT.length>1)extra+=(extra?'<br>':'')+'Hay '+(PAT.length-1)+' formaci'+(PAT.length>2?'ones':'ón')+' más en la tabla.';
   }
   if(ST.fallback)extra+=(extra?'<br>':'')+ST.fallback;
   e.innerHTML=h+(extra?'<small>'+extra+'</small>':'');
@@ -435,7 +438,7 @@ function dibuja(){
   c.save();c.beginPath();c.rect(L,T,pw,ph);c.clip();
   var pt=PAT[SEL];
   if(pt){
-    var rgb=FDIR[pt.k]==='alcista'?'34,197,94':FDIR[pt.k]==='bajista'?'239,68,68':'59,130,246';
+    var dd=pt.estado==='broken'&&pt.brkDir?(pt.brkDir==='alza'?'alcista':'bajista'):FDIR[pt.k];var rgb=dd==='alcista'?'34,197,94':dd==='bajista'?'239,68,68':'59,130,246';
     pt.lines.forEach(function(ln){
       var x1=X(ln.a[0]),y1=Y(ln.a[1]),x2=X(ln.b[0]),y2=Y(ln.b[1]);
       c.beginPath();c.moveTo(x1,y1);c.lineTo(x2,y2);
@@ -480,7 +483,7 @@ function dibuja(){
 }
 function tabla(){
   var tb=$('tb');if(!PAT.length){tb.innerHTML='<tr><td colspan="4" style="color:var(--dim)">Sin formaciones claras.</td></tr>';return}
-  tb.innerHTML=PAT.map(function(x,i){var col=FDIR[x.k]==='alcista'?'#22c55e':FDIR[x.k]==='bajista'?'#ef4444':'#3b82f6';
+  tb.innerHTML=PAT.map(function(x,i){var dd=x.estado==='broken'&&x.brkDir?(x.brkDir==='alza'?'alcista':'bajista'):FDIR[x.k];var col=dd==='alcista'?'#22c55e':dd==='bajista'?'#ef4444':'#3b82f6';
     return'<tr data-i="'+i+'" style="cursor:pointer'+(i===SEL?';background:var(--p2)':'')+'"><td><b>'+FN[x.k]+'</b><br><small style="color:var(--dim)">'+FDIR[x.k]+'</small></td><td><span class="bd" style="background:'+col+'">'+estTxt(x)+'</span></td><td class="num">'+x.q+'</td><td class="num">'+(x.obj!=null&&x.estado!=='invalid'?fmt(x.obj)+'<br><small style="color:var(--dim)">'+pc(x.obj/PX-1)+'</small>':'—')+'</td></tr>'}).join('');
 }
 $('tb').onclick=function(e){var t=e.target;while(t&&t!==this&&!t.getAttribute('data-i'))t=t.parentNode;var i=t&&t.getAttribute&&t.getAttribute('data-i');if(i==null)return;SEL=+i;tabla();dibuja()};
