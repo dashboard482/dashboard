@@ -64,6 +64,7 @@ details.ex[open] summary::after{content:'▴'}
 .bar i{position:absolute;top:-4px;width:4px;height:16px;border-radius:2px;background:var(--st);border:1px solid var(--bg);transform:translateX(-2px)}
 .bl{display:flex;justify-content:space-between;font-size:10.5px;color:var(--dim);margin-top:3px}
 .gr{font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.05em;color:var(--dim);margin:14px 2px 0}
+.selx{font:inherit;font-size:14px;font-weight:600;background:var(--p2);color:var(--st);border:1px solid var(--bd);border-radius:10px;padding:9px 10px;width:100%}
 </style></head><body>
 <div class="wrap">
 <header><a class="btn" href="index.html">← Hub</a><button class="btn x" id="shx" type="button">𝕏 Compartir</button></header>
@@ -71,7 +72,7 @@ details.ex[open] summary::after{content:'▴'}
 <div class="sub">Un índice de 0 a 100 para cada uno de los activos del Hub: 0 es muy barato y 100 muy caro <b>respecto a su propia historia de 5 años</b>. Toca un activo para ver su gráfico.</div>
 <input id="q" placeholder="Buscar activo…" autocomplete="off">
 <div class="ctl" style="margin-top:8px" id="fz"></div>
-<div class="ctl" style="margin-top:6px" id="fg"></div>
+<div class="ctl" style="margin-top:6px"><select id="fgs" class="selx"></select></div>
 <div class="ctl" style="margin-top:6px" id="fo"></div>
 <div class="sub" id="inf" style="margin-top:10px"></div>
 <div id="ls"></div>
@@ -103,7 +104,7 @@ function chips(id,arr,key){
 function pinta(){
   var gs=[];F.forEach(function(x){if(gs.indexOf(x.g)<0)gs.push(x.g)});gs.sort();
   chips('fz',[['*','Todos'],['b','Baratos'],['n','Normales'],['c','Caros']],'z');
-  chips('fg',[['*','Todos los tipos']].concat(gs.map(function(g){return[g,g]})),'g');
+  $('fgs').innerHTML=[['*','Todos los tipos']].concat(gs.map(function(g){return[g,g]})).map(function(a){return '<option value="'+a[0]+'"'+(S.g===a[0]?' selected':'')+'>'+a[1]+'</option>'}).join('');
   chips('fo',[['a','Más baratos primero'],['d','Más caros primero']],'o');
   var q=S.q.toLowerCase();
   var r=F.filter(function(x){
@@ -114,12 +115,13 @@ function pinta(){
   $('inf').textContent=r.length+' activos · '+nb+' baratos · '+nc+' caros en total'+(T?' · actualizado '+new Date(T*1000).toLocaleString('es-ES',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'');
   $('ls').innerHTML=r.map(function(x){
     var z=zona(x.i);
-    return '<a class="it2" href="formaciones.html?s='+encodeURIComponent(x.s)+'&tf=w"><div class="r1"><span><b>'+x.n+'</b> <small style="display:inline">· '+x.g+'</small></span><span style="display:flex;gap:8px;align-items:center"><span class="zn" style="background:'+z[2]+'">'+z[1]+'</span><span class="sc">'+x.i+'</span></span></div>'+
+    return '<a class="it2" href="formaciones.html?s='+encodeURIComponent(x.s)+'&tf=w&from=caro_barato"><div class="r1"><span><b>'+x.n+'</b> <small style="display:inline">· '+x.g+'</small></span><span style="display:flex;gap:8px;align-items:center"><span class="zn" style="background:'+z[2]+'">'+z[1]+'</span><span class="sc">'+x.i+'</span></span></div>'+
       '<div class="bar"><i style="left:'+x.i+'%"></i></div><div class="bl"><span>barato</span><span>caro</span></div>'+
       '<small>Precio '+fmt(x.p)+' · vs media 200d '+pc(x.e)+' · RSI '+(x.r==null?'—':x.r)+' · en el '+Math.round(x.g5*100)+' % de su rango · '+pc(x.dd)+' desde máximos'+(x.nb<150?' · historial corto':'')+'</small>'+
       '<div style="margin-top:6px;font-size:12px;font-weight:700;color:var(--ac)">👆 Pulsa para abrir el gráfico ›</div></a>';
   }).join('')||'<div class="it2" style="color:var(--dim)">Nada con esos filtros.</div>';
 }
+$('fgs').onchange=function(){S.g=this.value;pinta()};
 $('q').oninput=function(){S.q=this.value.trim();pinta()};
 fetch('caro_barato.json?'+Date.now()).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(j){F=j.f||[];T=j.t||0;pinta()}).catch(function(){pinta();$('inf').textContent='Aún no hay datos: el cálculo se ejecuta una vez al día. Si acabas de subirlo, lánzalo a mano desde Actions.'});
 var WEB='https://dashboard482.github.io/dashboard/caro_barato.html';
