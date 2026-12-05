@@ -62,7 +62,7 @@ button:disabled{opacity:.6}
 
 <button id="refresh">Actualizar</button>
 <button id="share" style="margin-top:8px;background:#000;color:#fff;border:1px solid var(--border)">𝕏 Compartir</button>
-<p class="note">Escala: 0 = caro, 100 = barato. El índice es la media de las notas (0–10) de los componentes disponibles; si una fuente falla, ese componente se omite. Todo se calcula solo, sin datos manuales. Algunos componentes son aproximaciones: el DXY se calcula con los tipos de cambio del BCE, el interés se mide con las visitas diarias a Bitcoin en Wikipedia (en vez de Google Trends) y la liquidez con el suministro de stablecoins. Los umbrales de cada nota están ajustados a tus dos índices, cámbialos en el código si quieres. Fuentes: Binance, Alternative.me, Frankfurter (BCE), Wikimedia y DefiLlama. Indicador informativo, no es consejo financiero.</p>
+<p class="note">Escala: 0 = caro, 100 = barato. El índice es una media ponderada de las notas (0–10) de los componentes disponibles: EMA 200, RSI y Fear & Greed pesan el triple porque miden el extremo del precio y del ánimo; el resto da contexto. Cuando esos tres coinciden en un extremo (por ejemplo, pánico total), el índice se acerca más a 0 o a 100. Si una fuente falla, ese componente se omite. Todo se calcula solo, sin datos manuales. Algunos componentes son aproximaciones: el DXY se calcula con los tipos de cambio del BCE, el interés se mide con las visitas diarias a Bitcoin en Wikipedia (en vez de Google Trends) y la liquidez con el suministro de stablecoins. Los umbrales de cada nota están ajustados a tus dos índices, cámbialos en el código si quieres. Fuentes: Binance, Alternative.me, Frankfurter (BCE), Wikimedia y DefiLlama. Indicador informativo, no es consejo financiero.</p>
 </div>
 
 <script>
@@ -83,7 +83,16 @@ SEG.forEach(([a,b,c])=>{
   p.setAttribute('fill','none');p.setAttribute('stroke',c);p.setAttribute('stroke-width','28');
   $('arcs').append(p);
 });
-const verdict=v=>v<25?['Caro','#ef5350']:v<40?['Algo caro','#f4802a']:v<60?['Neutral','#f2c744']:v<75?['Algo barato','#a5d63f']:['Barato','#4caf50'];
+const verdict=v=>v<10?['Muy caro','#d32f2f']:v<25?['Caro','#ef5350']:v<40?['Algo caro','#f4802a']:v<60?['Neutral','#f2c744']:v<75?['Algo barato','#a5d63f']:v<90?['Barato','#4caf50']:['Muy barato','#2e9e43'];
+/* pesos: precio y sentimiento mandan; el contexto pesa menos. Si los tres indicadores clave coinciden en un extremo, el índice se acerca al extremo */
+const WT={'EMA 200':3,'RSI 14d':3,'Fear & Greed':3,'DXY dólar':1.5,'Funding rate':1,'Interés (Wikipedia)':1,'Liquidez (stablecoins)':.5,'Ciclo halving':1};
+function indice(list){
+  let sw=0,sn=0,cw=0,cn=0;
+  list.forEach(([n,s])=>{const w=WT[n]||1;sw+=w;sn+=s*w;if(w===3){cw+=1;cn+=s}});
+  let b=sn/sw;
+  if(cw===3){const c=cn/3,k=Math.max(0,Math.min(1,(Math.abs(c-5)-3)/2))*0.45;b=c>5?b+(10-b)*k:b-b*k}
+  return Math.round(b*10);
+}
 const scoreColor=s=>s<=2?'#ef5350':s<=4?'#f4802a':s<=6?'#f2c744':s<=8?'#a5d63f':'#4caf50';
 
 /* ---- indicadores ---- */
@@ -137,7 +146,7 @@ function render(){
     row.append(top,b,d);box.append(row);
   });
   const ok=list.length>=3;
-  const v=ok?Math.round(list.reduce((a,x)=>a+x[1],0)/list.length*10):null;
+  const v=ok?indice(list):null;
   const [lab,col]=ok?verdict(v):['Datos insuficientes','#787b86'];
   $('score').firstChild.textContent=ok?v:'—';
   $('label').textContent=lab;$('label').style.color=col;
