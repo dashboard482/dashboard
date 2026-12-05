@@ -358,11 +358,18 @@ function calcula(){
 }
 // ---- datos ----
 function cargaFile(pref,sym){return fetch('historico/'+pref+'_'+nombre(sym)+'.json').then(function(r){if(!r.ok)throw 0;return r.json()})}
-function binH(sym,iv){iv=iv||'4h';
+function binH(sym,iv,lim){iv=iv||'4h';
   var bs=BIN[sym];if(!bs)return Promise.reject();
-  var q='/api/v3/klines?symbol='+bs+'&interval='+iv+'&limit=1000';
-  function conv(j){if(!j||j.length<30)throw 0;var b=j.map(function(k){return[Math.floor(k[0]/1000),+k[1],+k[2],+k[3],+k[4]]});return{b:b,p:b[b.length-1][4]}}
+  var q='/api/v3/klines?symbol='+bs+'&interval='+iv+'&limit='+(lim||1000);
+  function conv(j){if(!j||j.length<(lim&&lim<30?2:30))throw 0;var b=j.map(function(k){return[Math.floor(k[0]/1000),+k[1],+k[2],+k[3],+k[4]]});return{b:b,p:b[b.length-1][4]}}
   return fetch('https://api.binance.com'+q).then(function(r){if(!r.ok)throw 0;return r.json()}).then(conv).catch(function(){return fetch('https://data-api.binance.vision'+q).then(function(r){return r.json()}).then(conv)});
+}
+function rellena(sym,d,iv,lim,per){
+  if(!d||!d.b||!d.b.length||!BIN[sym])return Promise.resolve(d);
+  return binH(sym,iv,lim).then(function(k){
+    var f=k.b,t0=f[0][0],keep=d.b.filter(function(x){return x[0]<t0-per/2});
+    return{b:keep.concat(f),p:f[f.length-1][4],s:d.s,u:d.u}
+  }).catch(function(){return d});
 }
 function actual(){
   var tok=++TOK,sym=ST.sym;
@@ -371,7 +378,7 @@ function actual(){
   var want=ST.tf;ST.off=0;
   var pH=want==='h'?binH(sym).catch(function(){return cargaFile('h',sym)}).catch(function(){return null}):Promise.resolve(null);
   var pU=want==='1'?binH(sym,'1h').catch(function(){return null}):Promise.resolve(null);
-  Promise.all([cargaFile('w',sym).catch(function(){return null}),cargaFile('d',sym).catch(function(){return null}),pH,pU]).then(function(r){
+  Promise.all([cargaFile('w',sym).catch(function(){return null}).then(function(d){return rellena(sym,d,'1w',12,604800)}),cargaFile('d',sym).catch(function(){return null}).then(function(d){return rellena(sym,d,'1d',40,86400)}),pH,pU]).then(function(r){
     if(tok!==TOK)return;
     D.w=r[0];D.d=r[1];D.h=r[2];D['1']=r[3];
     var order=want==='1'?['1','d','w']:want==='h'?['h','d','w']:want==='d'?['d','w']:['w'];
