@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Derriba la burbuja · Hub Financiero</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:#0b1220;color:#e5e7eb;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;overscroll-behavior:none}
+header{display:flex;gap:8px;align-items:center;justify-content:space-between;padding:10px 12px;position:sticky;top:0;background:#0b1220;z-index:5}
+.btn{background:#1f2937;color:#e5e7eb;border:1px solid #334155;border-radius:10px;padding:8px 12px;font-size:14px;text-decoration:none;cursor:pointer}
+.x{background:#000;border-color:#000;color:#fff;font-weight:700}
+h1{font-size:16px;margin:0;text-align:center;flex:1}
+main{max-width:900px;margin:0 auto;padding:0 10px 24px}
+#hud{display:flex;justify-content:space-between;font-size:14px;padding:4px 2px 8px;color:#cbd5e1}
+canvas{width:100%;display:block;border-radius:14px;touch-action:none;background:#7dd3fc}
+.msg{margin-top:10px;font-size:13px;color:#94a3b8;line-height:1.5}
+#fin{display:none;margin-top:10px;background:#111827;border:1px solid #334155;border-radius:14px;padding:14px}
+#fin b{font-size:17px}#fin p{margin:8px 0;color:#cbd5e1;font-size:14px;line-height:1.5}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+</style></head><body>
+<header><a class="btn" href="index.html">← Hub</a><h1>🎯 Derriba la burbuja</h1><button class="btn x" id="sh">𝕏 Compartir</button></header>
+<main>
+<div id="hud"><span id="lv">Nivel 1</span><span id="ti">Bolitas: 3</span><span id="sc">0 pts</span></div>
+<canvas id="c" width="800" height="450"></canvas>
+<div class="msg">👆 Arrastra el 🐂 hacia atrás y suelta. Toca la pantalla en pleno vuelo para embestir (impulso extra). Derriba a todos los chiringuitos 🤑 con las menos bolitas posibles.</div>
+<div id="fin"><b id="ft"></b><p id="fd"></p><div class="row"><button class="btn" id="re">↻ Repetir</button><button class="btn x" id="sh2">𝕏 Compartir resultado</button></div></div>
+</main>
+<script>
+(function(){
+var cv=document.getElementById('c'),cx=cv.getContext('2d'),W=800,H=450,GY=400,G=900;
+var SX=150,SY=320,R=14,MAXP=85;
+var bodies,proj,shots,score,state,parts,drag,settle,dashed,stars,trail;
+var DATOS=['Los chiringuitos prometen rentabilidades «garantizadas». Si lo garantizan, desconfía: ninguna inversión seria lo hace.','Si te meten prisa para invertir «ya», es una señal de alarma. La prisa es su mejor herramienta.','Un regulador (CNMV en España) publica listas de entidades no autorizadas. Compruébalo antes de dar tu dinero.'];
+var TYPES={wood:{c:'#b45309',hp:60,m:1},ice:{c:'#67e8f9',hp:28,m:.6},stone:{c:'#94a3b8',hp:130,m:2},foe:{c:'#16a34a',hp:12,m:.9}};
+function box(t,x,y,w,h){var T=TYPES[t];return{t:t,x:x,y:y,w:w,h:h,vx:0,vy:0,m:w*h/400*T.m,hp:T.hp,hp0:T.hp,id:Math.random()}}
+function nivel(){
+  bodies=[];
+  bodies.push(box('wood',560,360,20,80),box('wood',680,360,20,80),box('stone',620,310,150,20));
+  bodies.push(box('foe',700+0,0,0,0));bodies.pop();bodies.push(box('foe',505,383,34,34),box('wood',470,360,20,80));
+  bodies.push(box('wood',590,285,20,30),box('wood',650,285,20,30),box('ice',620,262,90,16));
+  bodies.push(box('foe',620,233,34,34));
+}
+function reset(){nivel();proj=null;shots=3;score=0;state='aim';parts=[];drag=null;settle=0;dashed=false;trail=[];document.getElementById('fin').style.display='none';hud()}
+function hud(){document.getElementById('ti').textContent='Bolitas: '+shots;document.getElementById('sc').textContent=score+' pts'}
+function foes(){return bodies.filter(function(b){return b.t==='foe'}).length}
+function boom(x,y,col,n){for(var i=0;i<n;i++){var a=Math.random()*6.28,s=60+Math.random()*180;parts.push({x:x,y:y,vx:Math.cos(a)*s,vy:Math.sin(a)*s-60,l:.7,c:col})}}
+function hurt(b,d){if(d<=0)return;b.hp-=d}
+function pair(a,b){
+  var dx=b.x-a.x,dy=b.y-a.y,ox=(a.w+b.w)/2-Math.abs(dx),oy=(a.h+b.h)/2-Math.abs(dy);
+  if(ox<=0||oy<=0)return;
+  var nx=0,ny=0,pen;
+  if(ox<oy){nx=dx<0?-1:1;pen=ox}else{ny=dy<0?-1:1;pen=oy}
+  var ia=1/a.m,ib=1/b.m,s=ia+ib,corr=Math.max(pen-.5,0)*.8/s;
+  a.x-=nx*corr*ia;a.y-=ny*corr*ia;b.x+=nx*corr*ib;b.y+=ny*corr*ib;
+  var rv=(b.vx-a.vx)*nx+(b.vy-a.vy)*ny;
+  if(rv<0){var e=-rv>60?.15:0,j=-(1+e)*rv/s;
+    a.vx-=j*nx*ia;a.vy-=j*ny*ia;b.vx+=j*nx*ib;b.vy+=j*ny*ib;
+    var imp=-rv;if(imp>110){var d=(imp-110)*.18;hurt(a,d*b.m/(a.m+b.m)*1.4);hurt(b,d*a.m/(a.m+b.m)*1.4)}
+    var tx=-ny,ty=nx,vt=(b.vx-a.vx)*tx+(b.vy-a.vy)*ty,jt=-vt*.35/s;
+    a.vx-=jt*tx*ia;a.vy-=jt*ty*ia;b.vx+=jt*tx*ib;b.vy+=jt*ty*ib}
+}
+function circ(p,b){
+  var qx=Math.max(b.x-b.w/2,Math.min(p.x,b.x+b.w/2)),qy=Math.max(b.y-b.h/2,Math.min(p.y,b.y+b.h/2));
+  var dx=p.x-qx,dy=p.y-qy,d=Math.sqrt(dx*dx+dy*dy);
+  if(d>=R)return;
+  var nx,ny;if(d<.001){nx=0;ny=-1}else{nx=dx/d;ny=dy/d}
+  var pen=R-d;p.x+=nx*pen*.6;p.y+=ny*pen*.6;b.x-=nx*pen*.4;b.y-=ny*pen*.4;
+  var rv=(p.vx-b.vx)*nx+(p.vy-b.vy)*ny;
+  if(rv<0){var ip=1/p.m,ib=1/b.m,j=-(1.1)*rv/(ip+ib);
+    p.vx+=j*nx*ip;p.vy+=j*ny*ip;b.vx-=j*nx*ib;b.vy-=j*ny*ib;
+    var imp=-rv;if(imp>40){hurt(b,(imp-40)*.16*p.m/(p.m+b.m)*2.2);p.vx*=.82;p.vy*=.82}}
+}
+function step(dt){
+  var i,j,k,b;
+  if(proj){proj.vy+=G*dt;proj.x+=proj.vx*dt;proj.y+=proj.vy*dt;if(proj.y>GY-R){proj.y=GY-R;proj.vy*=-.3;proj.vx*=.85}
+    if(proj.x<-60||proj.x>W+80)proj.dead=true;trail.push([proj.x,proj.y]);if(trail.length>40)trail.shift()}
+  for(i=0;i<bodies.length;i++){b=bodies[i];b.vy+=G*dt;b.x+=b.vx*dt;b.y+=b.vy*dt;
+    if(b.y+b.h/2>GY){b.y=GY-b.h/2;if(b.vy>110)hurt(b,(b.vy-110)*.04);b.vy=0;b.vx*=.9}
+    if(b.x<b.w/2){b.x=b.w/2;b.vx=0}if(b.x>W-b.w/2){b.x=W-b.w/2;b.vx=0}
+    if(Math.abs(b.vx)<2)b.vx=0}
+  for(k=0;k<5;k++){for(i=0;i<bodies.length;i++)for(j=i+1;j<bodies.length;j++)pair(bodies[i],bodies[j]);
+    if(proj)for(i=0;i<bodies.length;i++)circ(proj,bodies[i])}
+  for(i=0;i<bodies.length;i++){b=bodies[i];if(Math.abs(b.vy)<30)b.vy=0}
+}
+function limpia(){
+  bodies=bodies.filter(function(b){if(b.hp<=0||b.y>H+50){boom(b.x,b.y,TYPES[b.t].c,b.t==='foe'?22:10);score+=b.t==='foe'?500:50;hud();return false}return true})
+}
+function fin(win){
+  state='end';var n=win?(shots>=2?3:shots>=1?2:1):0,t=document.getElementById('ft'),d=document.getElementById('fd');
+  if(win){score+=shots*300;hud();t.textContent='🎉 ¡Burbuja derribada! '+'⭐'.repeat(n)+'☆'.repeat(3-n);d.textContent='Puntos: '+score+'. '+DATOS[Math.floor(Math.random()*DATOS.length)];
+    try{var p=+localStorage.getItem('db.n1')||0;if(n>p)localStorage.setItem('db.n1',n)}catch(e){}}
+  else{t.textContent='😬 Los chiringuitos siguen en pie';d.textContent='Sin bolitas. Prueba a apuntar a las columnas de abajo para que la torre se venga abajo.'}
+  stars=n;document.getElementById('fin').style.display='block'
+}
+function lanza(vx,vy){proj={x:SX,y:SY,vx:vx,vy:vy,m:6};shots--;hud();state='fly';dashed=false;trail=[];settle=0}
+var last=0;
+function loop(ts){
+  var dt=Math.min((ts-last)/1000||0,.033);last=ts;
+  var n=4,i;for(i=0;i<n;i++)step(dt/n);
+  limpia();
+  if(proj){var sp=Math.abs(proj.vx)+Math.abs(proj.vy);if(proj.dead||(proj.y>=GY-R-1&&sp<25)){proj=null;settle=0}}
+  parts.forEach(function(p){p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=500*dt;p.l-=dt});parts=parts.filter(function(p){return p.l>0});
+  if(state==='fly'||state==='wait'){
+    if(!proj){state='wait';var mv=0;bodies.forEach(function(b){mv=Math.max(mv,Math.abs(b.vx)+Math.abs(b.vy))});
+      if(mv<45)settle+=dt;else settle=0;
+      if(foes()===0&&settle>.5)fin(true);
+      else if(settle>1)state=shots>0?'aim':'x';
+      if(state==='x')fin(foes()===0)}}
+  dib();requestAnimationFrame(loop)}
+function dib(){
+  var g=cx.createLinearGradient(0,0,0,H);g.addColorStop(0,'#38bdf8');g.addColorStop(1,'#e0f2fe');cx.fillStyle=g;cx.fillRect(0,0,W,H);
+  cx.fillStyle='#fff';cx.globalAlpha=.7;[[120,60],[420,90],[680,50]].forEach(function(c){cx.beginPath();cx.arc(c[0],c[1],22,0,7);cx.arc(c[0]+24,c[1]+4,18,0,7);cx.arc(c[0]-22,c[1]+6,16,0,7);cx.fill()});cx.globalAlpha=1;
+  cx.fillStyle='#16a34a';cx.fillRect(0,GY,W,H-GY);cx.fillStyle='#14532d';cx.fillRect(0,GY,W,5);
+  cx.strokeStyle='#78350f';cx.lineWidth=9;cx.lineCap='round';cx.beginPath();cx.moveTo(SX,GY);cx.lineTo(SX,SY+25);cx.stroke();
+  var bx=drag?drag.x:SX,by=drag?drag.y:SY;
+  if(drag){cx.strokeStyle='#451a03';cx.lineWidth=5;cx.beginPath();cx.moveTo(SX-12,SY+2);cx.lineTo(bx,by);cx.lineTo(SX+12,SY+2);cx.stroke();
+    var vx=(SX-bx)*8,vy=(SY-by)*8;cx.fillStyle='rgba(255,255,255,.85)';
+    for(var t=.06,k=0;k<14;t+=.06,k++){cx.beginPath();cx.arc(SX+vx*t,SY+vy*t+.5*G*t*t,3.5-k*.15,0,7);cx.fill()}}
+  bodies.forEach(function(b){
+    var T=TYPES[b.t],dm=1-Math.max(b.hp,0)/b.hp0;
+    if(b.t==='foe'){cx.fillStyle='#16a34a';cx.beginPath();cx.arc(b.x,b.y,b.w/2+2,0,7);cx.fill();cx.font='26px serif';cx.textAlign='center';cx.textBaseline='middle';cx.fillStyle='#000';cx.fillText('🤑',b.x,b.y+1)}
+    else{cx.fillStyle=T.c;cx.fillRect(b.x-b.w/2,b.y-b.h/2,b.w,b.h);cx.strokeStyle='rgba(0,0,0,.35)';cx.lineWidth=2;cx.strokeRect(b.x-b.w/2,b.y-b.h/2,b.w,b.h);
+      if(dm>.3){cx.beginPath();cx.moveTo(b.x-b.w/4,b.y-b.h/2);cx.lineTo(b.x,b.y);cx.lineTo(b.x+b.w/5,b.y+b.h/2);cx.stroke()}}
+  });
+  if(trail.length){cx.fillStyle='rgba(220,38,38,.35)';trail.forEach(function(p,i){cx.beginPath();cx.arc(p[0],p[1],2+i/12,0,7);cx.fill()})}
+  var p=proj||(state==='aim'&&shots>0?{x:bx,y:by}:null);
+  if(p){cx.fillStyle='#dc2626';cx.beginPath();cx.arc(p.x,p.y,R+2,0,7);cx.fill();cx.font='20px serif';cx.textAlign='center';cx.textBaseline='middle';cx.fillStyle='#000';cx.fillText('🐂',p.x,p.y+1)}
+  cx.strokeStyle='#92400e';cx.lineWidth=5;cx.beginPath();cx.moveTo(SX+12,SY+2);cx.lineTo(SX+14,SY+28);cx.stroke();
+  parts.forEach(function(q){cx.globalAlpha=Math.max(q.l,0);cx.fillStyle=q.c;cx.fillRect(q.x-3,q.y-3,6,6)});cx.globalAlpha=1;
+}
+function pos(e){var r=cv.getBoundingClientRect();return{x:(e.clientX-r.left)*W/r.width,y:(e.clientY-r.top)*H/r.height}}
+cv.addEventListener('pointerdown',function(e){
+  var p=pos(e);
+  if(state==='aim'&&shots>0&&Math.hypot(p.x-SX,p.y-SY)<70){drag={x:SX,y:SY};cv.setPointerCapture(e.pointerId);e.preventDefault()}
+  else if(state==='fly'&&proj&&!dashed){dashed=true;proj.vx*=1.5;proj.vy=proj.vy*.6;boom(proj.x,proj.y,'#fbbf24',8)}});
+cv.addEventListener('pointermove',function(e){if(!drag)return;var p=pos(e),dx=p.x-SX,dy=p.y-SY,d=Math.hypot(dx,dy);if(d>MAXP){dx*=MAXP/d;dy*=MAXP/d}drag={x:SX+dx,y:SY+dy}});
+function suelta(){if(!drag)return;var dx=SX-drag.x,dy=SY-drag.y;if(Math.hypot(dx,dy)>12)lanza(dx*8,dy*8);drag=null}
+cv.addEventListener('pointerup',suelta);cv.addEventListener('pointercancel',function(){drag=null});
+function share(){var t='🎯 Derriba la burbuja: tirachinas con física contra los chiringuitos'+(stars?' — '+score+' pts '+'⭐'.repeat(stars):'')+'.\n🆓 Gratis, sin registrarte en nada: solo ganas de enseñar 👉 ';
+  var u='https://dashboard482.github.io/dashboard/derriba_burbuja.html',l='https://twitter.com/intent/tweet?text='+encodeURIComponent(t)+'&url='+encodeURIComponent(u);
+  try{if(window.Telegram&&Telegram.WebApp&&Telegram.WebApp.openLink)return Telegram.WebApp.openLink(l)}catch(e){}window.open(l,'_blank')}
+document.getElementById('sh').onclick=share;document.getElementById('sh2').onclick=share;document.getElementById('re').onclick=function(){stars=0;reset()};
+window.__t={lanza:lanza,get:function(){return{foes:foes(),shots:shots,state:state,score:score,n:bodies.length}},reset:reset};
+stars=0;reset();requestAnimationFrame(loop);
+})();
+</script></body></html>
