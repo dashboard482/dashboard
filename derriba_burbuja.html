@@ -44,7 +44,7 @@ canvas{height:calc(100vh - 66px);width:auto;max-width:100%;margin:0 auto}
 (function(){
 var cv=document.getElementById('c'),cx=cv.getContext('2d'),W=800,H=450,GY=400,G=900;
 var SX=150,SY=320,R=14,MAXP=85;
-var bodies,proj,shots,score,state,parts,drag,settle,dashed,stars,trail;
+var shake=0,bodies,proj,shots,score,state,parts,drag,settle,dashed,stars,trail;
 var DATOS=['Los chiringuitos prometen rentabilidades «garantizadas». Si lo garantizan, desconfía: ninguna inversión seria lo hace.','Si te meten prisa para invertir «ya», es una señal de alarma. La prisa es su mejor herramienta.','Un regulador (CNMV en España) publica listas de entidades no autorizadas. Compruébalo antes de dar tu dinero.'];
 var TYPES={wood:{c:'#b45309',hp:60,m:1},ice:{c:'#67e8f9',hp:28,m:.6},stone:{c:'#94a3b8',hp:130,m:2},foe:{c:'#16a34a',hp:8,m:.9}};
 function box(t,x,y,w,h){var T=TYPES[t];return{t:t,x:x,y:y,w:w,h:h,vx:0,vy:0,m:w*h/400*T.m,hp:T.hp,hp0:T.hp,id:Math.random()}}
@@ -58,7 +58,7 @@ function nivel(){
 function reset(){nivel();proj=null;shots=5;score=0;state='aim';parts=[];drag=null;settle=0;dashed=false;trail=[];document.getElementById('fin').style.display='none';hud()}
 function hud(){document.getElementById('ti').textContent='Bolitas: '+shots;document.getElementById('sc').textContent=score+' pts'}
 function foes(){return bodies.filter(function(b){return b.t==='foe'}).length}
-function boom(x,y,col,n){for(var i=0;i<n;i++){var a=Math.random()*6.28,s=60+Math.random()*180;parts.push({x:x,y:y,vx:Math.cos(a)*s,vy:Math.sin(a)*s-60,l:.7,c:col})}}
+function boom(x,y,col,n){for(var i=0;i<n;i++){var a=Math.random()*6.28,s=80+Math.random()*260;parts.push({x:x,y:y,vx:Math.cos(a)*s,vy:Math.sin(a)*s-120,l:.8+Math.random()*.9,c:col,z:3+Math.random()*6,r:Math.random()*6,vr:(Math.random()-.5)*14})}}
 function hurt(b,d){if(d<=0)return;b.hp-=d}
 function pair(a,b){
   var dx=b.x-a.x,dy=b.y-a.y,ox=(a.w+b.w)/2-Math.abs(dx),oy=(a.h+b.h)/2-Math.abs(dy);
@@ -66,7 +66,7 @@ function pair(a,b){
   var nx=0,ny=0,pen;
   if(ox<oy){nx=dx<0?-1:1;pen=ox}else{ny=dy<0?-1:1;pen=oy}
   var ia=1/a.m,ib=1/b.m,s=ia+ib,corr=Math.max(pen-.5,0)*.8/s;
-  if(ny)a.c=b.c=true;a.x-=nx*corr*ia;a.y-=ny*corr*ia;b.x+=nx*corr*ib;b.y+=ny*corr*ib;
+  if(ny>0)a.c=true;else if(ny<0)b.c=true;a.x-=nx*corr*ia;a.y-=ny*corr*ia;b.x+=nx*corr*ib;b.y+=ny*corr*ib;
   var rv=(b.vx-a.vx)*nx+(b.vy-a.vy)*ny;
   if(rv<0){var e=-rv>60?.15:0,j=-(1+e)*rv/s;
     a.vx-=j*nx*ia;a.vy-=j*ny*ia;b.vx+=j*nx*ib;b.vy+=j*ny*ib;
@@ -84,7 +84,7 @@ function circ(p,b){
   var rv=(p.vx-b.vx)*nx+(p.vy-b.vy)*ny;
   if(rv<0){var ip=1/p.m,ib=1/b.m,j=-(1.1)*rv/(ip+ib);
     p.vx+=j*nx*ip;p.vy+=j*ny*ip;b.vx-=j*nx*ib;b.vy-=j*ny*ib;
-    var imp=-rv;if(imp>40){hurt(b,(imp-40)*.16*p.m/(p.m+b.m)*2.2);p.vx*=.82;p.vy*=.82}}
+    var imp=-rv;if(imp>40){hurt(b,(imp-40)*.3*p.m/(p.m+b.m)*2.2);p.vx*=.9;p.vy*=.9;boom(qx,qy,TYPES[b.t].c,Math.min(14,4+(imp/45|0)));shake=Math.min(9,imp/70)}}
 }
 function step(dt){
   var i,j,k,b;
@@ -100,7 +100,7 @@ function step(dt){
   for(i=0;i<bodies.length;i++){b=bodies[i];if(b.c&&Math.abs(b.vy)<30)b.vy=0}
 }
 function limpia(){
-  bodies=bodies.filter(function(b){if(b.hp<=0||b.y>H+50){boom(b.x,b.y,TYPES[b.t].c,b.t==='foe'?22:10);score+=b.t==='foe'?500:50;hud();return false}return true})
+  bodies=bodies.filter(function(b){if(b.hp<=0||b.y>H+50){boom(b.x,b.y,TYPES[b.t].c,b.t==='foe'?26:Math.min(28,8+(b.w*b.h/120|0)));shake=Math.max(shake,b.t==='stone'?6:3);score+=b.t==='foe'?500:50;hud();return false}return true})
 }
 function fin(win){
   state='end';var n=win?(shots>=3?3:shots>=1?2:1):0,t=document.getElementById('ft'),d=document.getElementById('fd');
@@ -116,7 +116,7 @@ function loop(ts){
   var n=4,i;for(i=0;i<n;i++)step(dt/n);
   limpia();
   if(proj){var sp=Math.abs(proj.vx)+Math.abs(proj.vy);proj.age=(proj.age||0)+dt;proj.slow=sp<40?(proj.slow||0)+dt:0;if(proj.dead||proj.age>7||proj.slow>.8||(proj.y>=GY-R-1&&sp<25)){proj=null;settle=0}}
-  parts.forEach(function(p){p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=500*dt;p.l-=dt});parts=parts.filter(function(p){return p.l>0});
+  parts.forEach(function(p){p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=900*dt;p.r+=(p.vr||0)*dt;if(p.y>GY-3){p.y=GY-3;p.vy*=-.35;p.vx*=.7;p.vr*=.5}p.l-=dt});shake*=Math.pow(.02,dt);parts=parts.filter(function(p){return p.l>0});
   if(state==='fly'||state==='wait'){
     if(!proj){state='wait';var mv=0;bodies.forEach(function(b){mv=Math.max(mv,Math.abs(b.vx)+Math.abs(b.vy))});
       if(mv<45)settle+=dt;else settle=0;
@@ -125,6 +125,7 @@ function loop(ts){
       if(state==='x')fin(foes()===0)}}
   dib();requestAnimationFrame(loop)}
 function dib(){
+  cx.save();if(shake>.3)cx.translate((Math.random()-.5)*shake,(Math.random()-.5)*shake);
   var g=cx.createLinearGradient(0,0,0,H);g.addColorStop(0,'#38bdf8');g.addColorStop(1,'#e0f2fe');cx.fillStyle=g;cx.fillRect(0,0,W,H);
   cx.fillStyle='#fff';cx.globalAlpha=.7;[[120,60],[420,90],[680,50]].forEach(function(c){cx.beginPath();cx.arc(c[0],c[1],22,0,7);cx.arc(c[0]+24,c[1]+4,18,0,7);cx.arc(c[0]-22,c[1]+6,16,0,7);cx.fill()});cx.globalAlpha=1;
   cx.fillStyle='#16a34a';cx.fillRect(0,GY,W,H-GY);cx.fillStyle='#14532d';cx.fillRect(0,GY,W,5);
@@ -143,7 +144,7 @@ function dib(){
   var p=proj||(state==='aim'&&shots>0?{x:bx,y:by}:null);
   if(p){cx.fillStyle='#dc2626';cx.beginPath();cx.arc(p.x,p.y,R+2,0,7);cx.fill();cx.font='20px serif';cx.textAlign='center';cx.textBaseline='middle';cx.fillStyle='#000';cx.fillText('🐂',p.x,p.y+1)}
   cx.strokeStyle='#92400e';cx.lineWidth=5;cx.beginPath();cx.moveTo(SX+12,SY+2);cx.lineTo(SX+14,SY+28);cx.stroke();
-  parts.forEach(function(q){cx.globalAlpha=Math.max(q.l,0);cx.fillStyle=q.c;cx.fillRect(q.x-3,q.y-3,6,6)});cx.globalAlpha=1;
+  parts.forEach(function(q){cx.globalAlpha=Math.min(1,Math.max(q.l*1.6,0));cx.fillStyle=q.c;var z=q.z||6;cx.save();cx.translate(q.x,q.y);cx.rotate(q.r||0);cx.fillRect(-z/2,-z/4,z,z/2);cx.restore()});cx.globalAlpha=1;cx.restore();
 }
 function pos(e){var r=cv.getBoundingClientRect();return{x:(e.clientX-r.left)*W/r.width,y:(e.clientY-r.top)*H/r.height}}
 cv.addEventListener('pointerdown',function(e){
@@ -157,7 +158,7 @@ function share(){var t='🎯 Derriba la burbuja: tirachinas con física contra l
   var u='https://dashboard482.github.io/dashboard/derriba_burbuja.html',l='https://twitter.com/intent/tweet?text='+encodeURIComponent(t)+'&url='+encodeURIComponent(u);
   try{if(window.Telegram&&Telegram.WebApp&&Telegram.WebApp.openLink)return Telegram.WebApp.openLink(l)}catch(e){}window.open(l,'_blank')}
 document.getElementById('sh').onclick=share;document.getElementById('sh2').onclick=share;document.getElementById('re').onclick=function(){stars=0;reset()};
-window.__t={foesAt:function(){return bodies.filter(function(b){return b.t==="foe"}).map(function(b){return[Math.round(b.x),Math.round(b.y)]})},lanza:lanza,get:function(){return{foes:foes(),shots:shots,state:state,score:score,n:bodies.length}},reset:reset};
+window.__t={lanza:lanza,get:function(){return{foes:foes(),shots:shots,state:state,score:score,n:bodies.length}},reset:reset};
 stars=0;reset();requestAnimationFrame(loop);
 })();
 </script></body></html>
