@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Liquidez global vs BTC — 90 días</title>
+<title>Liquidez global vs BTC — retraso ajustado</title>
 <style>
 :root{--bg:#131722;--ink:#eef1f0;--dim:rgba(238,241,240,.55);--dim2:rgba(238,241,240,.34);--amber:#FFB84D;--m2:#f0c930}
 *{box-sizing:border-box}
@@ -28,6 +28,9 @@ header{display:flex;align-items:center;justify-content:space-between;gap:10px;pa
 canvas#chart{width:100%;height:100%;display:block}
 #loading{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(19,23,34,.85);font-size:13px;color:var(--amber);text-align:center;padding:20px}
 #loading.hidden{display:none}
+#lagbar{display:flex;justify-content:center;align-items:center;gap:8px;margin-top:6px;font-size:11px;flex:0 0 auto;padding:0 12px}
+#lagbar input{width:min(46vw,260px);accent-color:#f0c930}
+#lagnote{text-align:center;padding:2px 14px 0;font-size:10.5px;color:var(--dim);flex:0 0 auto}
 footer{padding:5px 16px calc(8px + env(safe-area-inset-bottom,0px));text-align:center;font-size:9.5px;color:var(--dim2);flex:0 0 auto}
 </style>
 </head>
@@ -38,15 +41,17 @@ footer{padding:5px 16px calc(8px + env(safe-area-inset-bottom,0px));text-align:c
     <div class="btns"><a class="ctl" href="index.html">← Hub</a><button class="ctl" id="refreshBtn">Actualizar</button></div>
   </header>
   <div class="titles">
-    <div class="t1">BTC — LIQUIDEZ GLOBAL (FED NETA + BCE + BOJ) DESPLAZADA 90 DÍAS</div>
+    <div class="t1">BTC — LIQUIDEZ GLOBAL (FED NETA + BCE + BOJ) DESPLAZADA <span id="lagt1">90</span> DÍAS</div>
     <div class="t2" id="subLine">cargando…</div>
-    <div class="t3">Liquidez neta Fed (WALCL−TGA−RRP) + balance bruto BCE + balance bruto Banco de Japón, en USD, media de 7 días, adelantada 90 días. China no incluida (sin fuente gratuita fiable).</div>
+    <div class="t3">Liquidez neta Fed (WALCL−TGA−RRP) + balance bruto BCE + balance bruto Banco de Japón, en USD, media de 7 días, adelantada <span id="lagt3">90</span> días. China no incluida (sin fuente gratuita fiable).</div>
     <div id="warn"></div>
   </div>
   <div class="legend2">
     <span><i class="sw" style="background:#eef1f0"></i>BTC/USDT diaria</span>
-    <span><i class="sw" style="background:var(--m2)"></i>Liquidez global Fed+BCE+BoJ (+90 días, escala propia)</span>
+    <span><i class="sw" style="background:var(--m2)"></i>Liquidez global Fed+BCE+BoJ (+<span id="lagl">90</span> días, escala propia)</span>
   </div>
+  <div id="lagbar"><span>Retraso: <b id="lagv">90</b> días</span><input id="lagr" type="range" min="0" max="180" value="90" aria-label="Retraso en días"><button class="ctl" id="lagb">Mejor ajuste</button></div>
+  <div id="lagnote">calculando el mejor retraso…</div>
   <div id="chartWrap">
     <canvas id="chart"></canvas>
     <div id="loading">Cargando BTC y liquidez…</div>
@@ -57,14 +62,14 @@ footer{padding:5px 16px calc(8px + env(safe-area-inset-bottom,0px));text-align:c
 <script>
 (function () {
   'use strict';
-  const DAY = 864e5, SHIFT_MS = 90 * DAY, REFRESH_MS = 3600e3, RETRY_MS = 60e3, STALE_DAYS = 14;
+  const DAY = 864e5, REFRESH_MS = 3600e3, RETRY_MS = 60e3, STALE_DAYS = 14;
   const REST = ['https://api.binance.com', 'https://data-api.binance.vision'];
   const WSH = ['wss://stream.binance.com:9443', 'wss://data-stream.binance.vision'];
   const $ = id => document.getElementById(id);
   const statusDot = $('statusDot'), statusText = $('statusText'), subLine = $('subLine'), warnEl = $('warn');
   const canvas = $('chart'), ctx = canvas.getContext('2d'), loadingEl = $('loading');
 
-  let lastResult = null, liveWs = null, liveTimer = null, liveBackoff = 1500, wsIdx = 0;
+  let lag = 90, lagInit = false, lastResult = null, liveWs = null, liveTimer = null, liveBackoff = 1500, wsIdx = 0;
   let refreshTimer = null, updatedAt = 0, raf = 0, busy = false;
 
   const fmtPrice = p => '$' + p.toLocaleString('es-ES', { maximumFractionDigits: p >= 1000 ? 0 : 2 });
@@ -80,7 +85,7 @@ footer{padding:5px 16px calc(8px + env(safe-area-inset-bottom,0px));text-align:c
     let err;
     for (const h of REST) {
       try {
-        const r = await fetch(h + '/api/v3/klines?symbol=BTCUSDT&interval=1d&limit=140');
+        const r = await fetch(h + '/api/v3/klines?symbol=BTCUSDT&interval=1d&limit=600');
         if (!r.ok) throw new Error('HTTP ' + r.status);
         return (await r.json()).map(k => ({ t: k[0], o: +k[1], h: +k[2], l: +k[3], c: +k[4] }));
       } catch (e) { err = e; }
@@ -258,14 +263,65 @@ footer{padding:5px 16px calc(8px + env(safe-area-inset-bottom,0px));text-align:c
     let tgaMap = null, tgaFuente;
     try { tgaMap = await fetchTgaDaily(); tgaFuente = 'diaria (Tesoro EEUU)'; }
     catch (e) { tgaFuente = 'semanal (tabla), Tesoro falló: ' + (e && e.message ? e.message : 'error'); }
-    const btc = await fetchBtc();
-    const m2 = smooth7(buildDailyLiq(tgaMap));
-    return { btc, m2Shift: m2.map(p => ({ t: p.t + SHIFT_MS, v: p.v })), m2Ultimo: m2[m2.length - 1], tgaFuente };
+    const btcAll = await fetchBtc();
+    const m2 = smooth7(buildDailyLiq(tgaMap)).map(p => ({ t: p.t, v: p.v, est: p.t > lastDataT }));
+    const real = m2.filter(p => !p.est);
+    return { btc: btcAll.slice(-140), btcAll, m2, an: analiza(btcAll, m2), m2Ultimo: real[real.length - 1], tgaFuente };
+  }
+
+  /* ---------- mejor retraso: correlación de cambios a 30 días, solo con datos reales ---------- */
+  function pearson(x, y) {
+    const n = x.length; let mx = 0, my = 0;
+    for (let i = 0; i < n; i++) { mx += x[i]; my += y[i]; }
+    mx /= n; my /= n;
+    let sxy = 0, sxx = 0, syy = 0;
+    for (let i = 0; i < n; i++) { const a = x[i] - mx, b = y[i] - my; sxy += a * b; sxx += a * a; syy += b * b; }
+    return sxx > 0 && syy > 0 ? sxy / Math.sqrt(sxx * syy) : null;
+  }
+  function analiza(btcAll, m2) {
+    const dn = t => Math.round(t / DAY);
+    const bm = new Map(btcAll.map(c => [dn(c.t), c.c]));
+    const lm = new Map(m2.filter(p => !p.est).map(p => [dn(p.t), p.v]));
+    const d0 = dn(btcAll[0].t), d1 = dn(btcAll[btcAll.length - 1].t);
+    const curve = [];
+    for (let k = 0; k <= 180; k++) {
+      const xs = [], ys = [];
+      for (let d = d0 + 30; d <= d1; d += 7) {
+        const b1 = bm.get(d), b0 = bm.get(d - 30), l1 = lm.get(d - k), l0 = lm.get(d - k - 30);
+        if (b1 && b0 && l1 && l0) { xs.push(Math.log(b1 / b0)); ys.push(Math.log(l1 / l0)); }
+      }
+      curve.push({ k, n: xs.length, r: xs.length >= 15 ? pearson(xs, ys) : null });
+    }
+    const val = curve.filter(c => c.r !== null);
+    if (!val.length) return { ok: false, msg: 'Sin datos suficientes para calcular el retraso.' };
+    const best = val.reduce((a, c) => (c.r > a.r ? c : a));
+    const neff = Math.max(5, best.n * 7 / 30);           // las ventanas de 30 días se solapan: pocos datos independientes
+    const thr = 3 / Math.sqrt(neff - 3);                  // umbral exigente porque se prueban 181 retrasos
+    let lo = best.k, hi = best.k;
+    while (lo > 0 && curve[lo - 1].r !== null && curve[lo - 1].r >= 0.9 * best.r) lo--;
+    while (hi < 180 && curve[hi + 1].r !== null && curve[hi + 1].r >= 0.9 * best.r) hi++;
+    const c90 = curve[90].r;
+    return { ok: best.r > thr, best: best.k, r: best.r, n: best.n, thr, lo, hi, r90: c90 };
+  }
+  function notaRetraso(an) {
+    const f = v => (v === null || v === undefined ? '—' : v.toFixed(2).replace('.', ','));
+    if (an.msg) return an.msg;
+    return (an.ok
+      ? 'Mejor ajuste: ' + an.best + ' días (correlación ' + f(an.r) + ' entre los cambios a 30 días; con 90 días: ' + f(an.r90) + '). Rango razonable: ' + an.lo + '–' + an.hi + ' días.'
+      : 'Sin ajuste concluyente: la mejor correlación (' + f(an.r) + ' a ' + an.best + ' días) no supera el umbral ' + f(an.thr) + ' con tan pocos datos. Mejor valor de referencia: 90 días.')
+      + ' Solo se usan datos reales; el tramo punteado es estimado (tablas paradas). Correlación no es causalidad.';
+  }
+  function setLag(v) {
+    lag = Math.max(0, Math.min(180, Math.round(+v) || 0));
+    $('lagv').textContent = lag; $('lagr').value = lag;
+    ['lagt1', 'lagt3', 'lagl'].forEach(id => { $(id).textContent = lag; });
+    schedule();
   }
 
   /* ---------- dibujo ---------- */
   function draw(res) {
-    const { btc, m2Shift } = res;
+    const { btc } = res;
+    const m2Shift = res.m2.map(p => ({ t: p.t + lag * DAY, v: p.v, est: p.est }));
     if (!btc.length) return;
     const rect = canvas.getBoundingClientRect(), dpr = window.devicePixelRatio || 1;
     const w = canvas.width = Math.max(1, Math.round(rect.width * dpr));
@@ -309,10 +365,17 @@ footer{padding:5px 16px calc(8px + env(safe-area-inset-bottom,0px));text-align:c
     for (const p of vis) { if (p.v < mLo) mLo = p.v; if (p.v > mHi) mHi = p.v; }
     if (vis.length && mHi > mLo) {
       const yM = v => padT + (1 - (v - mLo) / (mHi - mLo)) * plotH;
-      ctx.beginPath(); ctx.strokeStyle = '#f0c930'; ctx.lineWidth = 2 * dpr; ctx.lineJoin = 'round';
-      vis.forEach((p, i) => { const cx = x(p.t), cy = yM(p.v); i ? ctx.lineTo(cx, cy) : ctx.moveTo(cx, cy); });
-      ctx.stroke();
-      const lm = vis[vis.length - 1], lx = x(lm.t), ly = yM(lm.v);
+      const real = vis.filter(p => !p.est), est = vis.filter(p => p.est);
+      const trazo = (arr, dash, alpha) => {
+        if (arr.length < 2) return;
+        ctx.beginPath(); ctx.strokeStyle = 'rgba(240,201,48,' + alpha + ')'; ctx.lineWidth = 2 * dpr; ctx.lineJoin = 'round';
+        ctx.setLineDash(dash ? [5 * dpr, 4 * dpr] : []);
+        arr.forEach((p, i) => { const cx = x(p.t), cy = yM(p.v); i ? ctx.lineTo(cx, cy) : ctx.moveTo(cx, cy); });
+        ctx.stroke(); ctx.setLineDash([]);
+      };
+      trazo(real, false, 1);
+      if (real.length && est.length) trazo([real[real.length - 1]].concat(est), true, .4);
+      const lm = real.length ? real[real.length - 1] : vis[vis.length - 1], lx = x(lm.t), ly = yM(lm.v);
       ctx.fillStyle = '#f0c930';
       ctx.beginPath(); ctx.arc(lx, ly, 4 * dpr, 0, Math.PI * 2); ctx.fill();
       ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.font = 'bold ' + mono(small ? 9.5 : 10.5);
@@ -387,6 +450,8 @@ footer{padding:5px 16px calc(8px + env(safe-area-inset-bottom,0px));text-align:c
       const age = Math.floor((Date.now() - lastDataT) / DAY);
       warnEl.style.display = age > STALE_DAYS ? 'block' : 'none';
       warnEl.textContent = '⚠ Fed, BCE y BoJ llevan fijos desde ' + new Date(lastDataT).toISOString().slice(0, 10) + ' (' + age + ' días): actualiza las tablas del código.';
+      if (!lagInit) { lagInit = true; setLag(res.an.ok ? res.an.best : 90); }
+      $('lagnote').textContent = notaRetraso(res.an);
       draw(res); connectLive();
       statusDot.className = 'status-dot live'; statusText.textContent = 'actualizado ' + madridHora(updatedAt);
       loadingEl.classList.add('hidden');
@@ -403,6 +468,8 @@ footer{padding:5px 16px calc(8px + env(safe-area-inset-bottom,0px));text-align:c
   }
 
   $('refreshBtn').addEventListener('click', () => loadAndRender(true));
+  $('lagr').addEventListener('input', e => setLag(e.target.value));
+  $('lagb').addEventListener('click', () => { if (lastResult && lastResult.an && lastResult.an.best !== undefined) setLag(lastResult.an.best); });
   window.addEventListener('resize', schedule);
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) { stopLive(); return; }
