@@ -16,6 +16,19 @@ canvas{width:100%;display:block;border-radius:14px;touch-action:none;background:
 #fin{display:none;margin-top:10px;background:#111827;border:1px solid #334155;border-radius:14px;padding:14px}
 #fin b{font-size:17px}#fin p{margin:8px 0;color:#cbd5e1;font-size:14px;line-height:1.5}
 .row{display:flex;gap:8px;flex-wrap:wrap}
+header{padding-top:calc(10px + env(safe-area-inset-top,0px) + var(--tg-content-safe-area-inset-top,0px) + var(--tg-safe-area-inset-top,0px))}
+@media (orientation:landscape) and (max-height:620px){
+main{max-width:none;padding:0 8px 6px}
+header{padding-bottom:4px}
+h1{font-size:14px}
+.btn{padding:6px 10px}
+.msg{display:none}
+h1{display:none}
+header{justify-content:space-between}
+main{position:relative}
+#hud{position:absolute;top:6px;left:50%;transform:translateX(-50%);width:min(100%,calc((100vh - 66px)*1.7778));padding:0 14px;color:#0f172a;font-weight:700;text-shadow:0 1px 0 rgba(255,255,255,.7);pointer-events:none;z-index:2}
+canvas{height:calc(100vh - 66px);width:auto;max-width:100%;margin:0 auto}
+}
 </style></head><body>
 <header><a class="btn" href="index.html">← Hub</a><h1>🎯 Derriba la burbuja</h1><button class="btn x" id="sh">𝕏 Compartir</button></header>
 <main>
@@ -50,7 +63,7 @@ function pair(a,b){
   var nx=0,ny=0,pen;
   if(ox<oy){nx=dx<0?-1:1;pen=ox}else{ny=dy<0?-1:1;pen=oy}
   var ia=1/a.m,ib=1/b.m,s=ia+ib,corr=Math.max(pen-.5,0)*.8/s;
-  a.x-=nx*corr*ia;a.y-=ny*corr*ia;b.x+=nx*corr*ib;b.y+=ny*corr*ib;
+  if(ny)a.c=b.c=true;a.x-=nx*corr*ia;a.y-=ny*corr*ia;b.x+=nx*corr*ib;b.y+=ny*corr*ib;
   var rv=(b.vx-a.vx)*nx+(b.vy-a.vy)*ny;
   if(rv<0){var e=-rv>60?.15:0,j=-(1+e)*rv/s;
     a.vx-=j*nx*ia;a.vy-=j*ny*ia;b.vx+=j*nx*ib;b.vy+=j*ny*ib;
@@ -71,15 +84,16 @@ function circ(p,b){
 }
 function step(dt){
   var i,j,k,b;
+  for(i=0;i<bodies.length;i++)bodies[i].c=false;
   if(proj){proj.vy+=G*dt;proj.x+=proj.vx*dt;proj.y+=proj.vy*dt;if(proj.y>GY-R){proj.y=GY-R;proj.vy*=-.3;proj.vx*=.85}
     if(proj.x<-60||proj.x>W+80)proj.dead=true;trail.push([proj.x,proj.y]);if(trail.length>40)trail.shift()}
   for(i=0;i<bodies.length;i++){b=bodies[i];b.vy+=G*dt;b.x+=b.vx*dt;b.y+=b.vy*dt;
-    if(b.y+b.h/2>GY){b.y=GY-b.h/2;if(b.vy>110)hurt(b,(b.vy-110)*.04);b.vy=0;b.vx*=.9}
+    if(b.y+b.h/2>GY){b.c=true;b.y=GY-b.h/2;if(b.vy>110)hurt(b,(b.vy-110)*.04);b.vy=0;b.vx*=.9}
     if(b.x<b.w/2){b.x=b.w/2;b.vx=0}if(b.x>W-b.w/2){b.x=W-b.w/2;b.vx=0}
     if(Math.abs(b.vx)<2)b.vx=0}
   for(k=0;k<5;k++){for(i=0;i<bodies.length;i++)for(j=i+1;j<bodies.length;j++)pair(bodies[i],bodies[j]);
     if(proj)for(i=0;i<bodies.length;i++)circ(proj,bodies[i])}
-  for(i=0;i<bodies.length;i++){b=bodies[i];if(Math.abs(b.vy)<30)b.vy=0}
+  for(i=0;i<bodies.length;i++){b=bodies[i];if(b.c&&Math.abs(b.vy)<30)b.vy=0}
 }
 function limpia(){
   bodies=bodies.filter(function(b){if(b.hp<=0||b.y>H+50){boom(b.x,b.y,TYPES[b.t].c,b.t==='foe'?22:10);score+=b.t==='foe'?500:50;hud();return false}return true})
@@ -97,7 +111,7 @@ function loop(ts){
   var dt=Math.min((ts-last)/1000||0,.033);last=ts;
   var n=4,i;for(i=0;i<n;i++)step(dt/n);
   limpia();
-  if(proj){var sp=Math.abs(proj.vx)+Math.abs(proj.vy);if(proj.dead||(proj.y>=GY-R-1&&sp<25)){proj=null;settle=0}}
+  if(proj){var sp=Math.abs(proj.vx)+Math.abs(proj.vy);proj.age=(proj.age||0)+dt;proj.slow=sp<40?(proj.slow||0)+dt:0;if(proj.dead||proj.age>7||proj.slow>.8||(proj.y>=GY-R-1&&sp<25)){proj=null;settle=0}}
   parts.forEach(function(p){p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=500*dt;p.l-=dt});parts=parts.filter(function(p){return p.l>0});
   if(state==='fly'||state==='wait'){
     if(!proj){state='wait';var mv=0;bodies.forEach(function(b){mv=Math.max(mv,Math.abs(b.vx)+Math.abs(b.vy))});
