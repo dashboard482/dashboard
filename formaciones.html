@@ -27,6 +27,7 @@ h1{font-size:18px;margin:14px 0 4px;color:var(--st)}
 #pl .o:active{background:var(--p2)}
 .tab{flex:none;font:inherit;font-size:13px;font-weight:700;border:1px solid var(--bd);background:var(--p2);color:var(--ink);border-radius:16px;padding:7px 10px;cursor:pointer}
 .tab.on{background:var(--ac);border-color:var(--ac);color:#fff}
+.ly{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}.ly .tab{font-size:12px;padding:5px 10px}
 .card{background:var(--pn);border:1px solid var(--bd);border-radius:12px;padding:12px;margin-top:12px}
 #est{font-size:14.5px;line-height:1.5;color:var(--st);font-weight:600}
 #est small{display:block;font-weight:400;color:var(--dim);font-size:12px;margin-top:3px}
@@ -55,16 +56,19 @@ details.ex[open] summary::after{content:'▴'}
 <div class="sub">Dobles techos y suelos, hombro-cabeza-hombro, triángulos, cuñas, canales, rectángulos y banderas detectados solos, con su estado (en formación, ruptura o invalidada) y el objetivo que marcaría la figura.</div>
 <div class="ctl"><button class="sel" id="actb" type="button"></button><button class="tab" id="tU" style="display:none">1H</button><button class="tab" id="tH">4H</button><button class="tab" id="tD">Diario</button><button class="tab" id="tW">Semanal</button></div>
 <div class="card"><div id="est">Cargando…</div></div>
-<div class="card"><canvas id="cv" height="360"></canvas><div class="zm"><span id="rg"></span><button class="btn" id="zr">⟲ Ahora</button><button class="btn" id="zo">−</button><button class="btn" id="zi">+</button></div></div>
-<div class="card"><table><thead><tr><th>Formación</th><th>Estado</th><th class="num">Calidad</th><th class="num">Objetivo</th></tr></thead><tbody id="tb"></tbody></table></div>
+<div class="card"><div class="ly" id="ly"></div><canvas id="cv" height="360"></canvas><div class="zm"><span id="rg"></span><button class="btn" id="zr">⟲ Ahora</button><button class="btn" id="zo">−</button><button class="btn" id="zi">+</button></div></div>
+<div class="card"><table><thead><tr><th>Formación</th><th>Estado</th><th class="num">Calidad</th><th class="num">Objetivo</th><th class="num">Stop · R:R</th></tr></thead><tbody id="tb"></tbody></table></div>
 <details class="ex"><summary>ℹ️ ¿Cómo se detecta y cómo se lee?</summary>
 <div class="it"><u>Qué hace</u>: busca en las velas los máximos y mínimos importantes (zigzag) y comprueba si encajan con una figura clásica: doble/triple techo o suelo, hombro-cabeza-hombro (y su inverso), triángulos, cuñas, canales, rectángulos y banderas. Se muestran como mucho las 6 mejores; toca una fila de la tabla para dibujarla en el gráfico.</div>
 <div class="it"><u>Estados</u>: <u>En formación</u> = la figura existe pero el precio aún no ha salido de ella. <u>Ruptura</u> = una vela ha cerrado fuera de la línea clave (cuello o borde) y se dibuja el objetivo. <u>Invalidada</u> = el precio fue en contra y la figura ya no vale.</div>
 <div class="it"><u>Objetivo</u>: se muestra el primer objetivo (mitad del recorrido) y el completo en la tabla. Distancia de la figura (altura del doble techo, de la cabeza al cuello, ancho del triángulo, mástil de la bandera) proyectada desde la ruptura. Es una regla clásica, no una garantía.</div>
+<div class="it"><u>Stop y R:R</u>: el stop es el nivel donde la figura queda invalidada (por encima de los máximos en una figura bajista, por debajo de los mínimos en una alcista). R:R compara lo que arriesgas hasta el stop con lo que ganarías hasta el objetivo completo: 1:2 significa que ganarías el doble de lo que arriesgas. Si el precio ya se ha movido mucho desde la ruptura, el R:R sale peor porque la entrada ya no es la del inicio.</div>
+<div class="it"><u>Histórico</u>: se repasan miles de rupturas pasadas de cada figura con estas mismas reglas y se mide qué pasó después: si llegó al primer objetivo (mitad del recorrido), al completo, o tocó el stop antes (si en la misma vela pasan las dos cosas, se cuenta el stop). Si el activo tiene al menos 5 casos se usan los suyos; si no, los de todos los activos. Se actualiza solo cada semana. El pasado no garantiza el futuro y las rupturas cercanas en el tiempo no son del todo independientes.</div>
+<div class="it"><u>Capas</u>: los botones sobre el gráfico (Líneas, Puntos, Objetivo, Stop, Etiquetas) muestran u ocultan cada cosa; se recuerda tu elección.</div>
 <div class="it"><u>Calidad</u> (0–100): lo simétricos que son los picos, cuántos toques tiene y si ya hay ruptura confirmada. Por debajo de 40 no se muestra.</div>
 <div class="it"><u>Colores</u>: verde = figura alcista, rojo = bajista, azul = neutra. Línea ámbar discontinua = cuello. Línea punteada = objetivo. Gestos igual que en Soportes y resistencias: arrastra, pellizca, doble toque para volver.</div>
 </details>
-<div class="note">Detección automática y aproximada: dos personas verían figuras distintas, y muchas fallan o se rompen a medias. Gratis, sin registrarte. Informativo, no es consejo financiero.</div>
+<div class="note">Detección automática y aproximada: dos personas verían figuras distintas, y muchas fallan o se rompen a medias. Gratis, sin registrarte. Stop, R:R e histórico son orientativos. Informativo, no es consejo financiero.</div>
 </div>
 <div id="pk"><div class="bx"><input id="pq" placeholder="Buscar activo…" autocomplete="off"><div id="pl"></div></div></div>
 <script src="telegram.js" defer></script>
@@ -156,7 +160,7 @@ function fPiv(b,pv,thr,tf,out){
         o=fin(o,top,C.i,function(){return neck},lim,avg,tol*.2,C.prov,q0);
         if(o){
           var tg=top?neck-depth:neck+depth;
-          o.obj=tg;o.nivel=neck;o.brkDir=top?'baja':'alza';
+          o.obj=tg;o.nivel=neck;o.stop=lim;o.brkDir=top?'baja':'alza';
           if(o.brk!=null)o.lines.push({a:[o.brk,tg],b:[Math.min(n-1+8,o.brk+30),tg],r:'target'});
           o.lines[0].b=[Math.max(n-1,o.brk||0),neck];
           out.push(o);
@@ -177,7 +181,7 @@ function fPiv(b,pv,thr,tf,out){
             var q2=50+25*(1-(mxh-mnh)/tol)+10;
             o2=fin(o2,tp,P5.i,function(){return nk},lm,av,tol*.2,P5.prov,q2);
             if(o2){
-              var tg2=tp?nk-dp:nk+dp;o2.obj=tg2;o2.nivel=nk;o2.brkDir=tp?'baja':'alza';
+              var tg2=tp?nk-dp:nk+dp;o2.obj=tg2;o2.nivel=nk;o2.stop=lm;o2.brkDir=tp?'baja':'alza';
               if(o2.brk!=null)o2.lines.push({a:[o2.brk,tg2],b:[Math.min(n-1+8,o2.brk+30),tg2],r:'target'});
               o2.lines[0].b=[Math.max(n-1,o2.brk||0),nk];
               out.push(o2);
@@ -203,7 +207,7 @@ function fPiv(b,pv,thr,tf,out){
             o3.lines.push({a:[P2.i,neckAt(P2.i)],b:[xe,neckAt(xe)],r:'neck'});
             var alt=Math.abs(hd-neckAt(P3.i)),ref3=o3.brk!=null?o3.brk:n-1;
             var tg3=tH?neckAt(ref3)-alt:neckAt(ref3)+alt;
-            o3.obj=tg3;o3.nivel=neckAt(n-1);o3.brkDir=tH?'baja':'alza';
+            o3.obj=tg3;o3.nivel=neckAt(n-1);o3.stop=lm3;o3.brkDir=tH?'baja':'alza';
             if(o3.brk!=null)o3.lines.push({a:[o3.brk,tg3],b:[Math.min(n-1+8,o3.brk+30),tg3],r:'target'});
             out.push(o3);
           }
@@ -260,6 +264,12 @@ function fReglas(b,pv,thr,tf,out){
         o.lines.push({a:[bk,tg],b:[Math.min(n-1+8,bk+30),tg],r:'target'});
       }
     }
+    var dB=bd||(FDIR[k]==='alcista'?'alza':FDIR[k]==='bajista'?'baja':null);
+    if(dB){
+      o.stop=st==='broken'?(dB==='alza'?Lo(bk):U(bk)):(dB==='alza'?Lo(n-1):U(n-1));
+      o.ent=dB==='alza'?U(n-1):Lo(n-1);
+      if(st!=='broken'&&k!=='cha'&&k!=='chd')o.obj=dB==='alza'?o.ent+w0:o.ent-w0;
+    }
     if(!best[k]||o.q>best[k].q||(o.q===best[k].q&&L>(best[k].fin-best[k].ini)))best[k]=o;
   }
   for(var kk in best)out.push(best[kk]);
@@ -300,7 +310,7 @@ function fBandera(b,pv,thr,a,tf,out){
     var xe=res.k!=null?res.k:n-1,q=45+Math.min(15,leg/a)+15*(1-res.ret/.5)+(res.st==='broken'?15:0)-(res.st==='invalid'?25:0);
     var o={k:up?'bda':'bdb',piv:[A,B],ini:A.i,fin:ref,estado:res.st,brk:res.k,brkDir:res.st==='broken'?(up?'alza':'baja'):null,q:clamp100(q),
       lines:[{a:[A.i,A.p],b:[B.i,B.p],r:'pole'},{a:[e+1,res.U(e+1)],b:[xe,res.U(xe)],r:'sup'},{a:[e+1,res.L(e+1)],b:[xe,res.L(xe)],r:'inf'}]};
-    o.nivSup=res.U(n-1);o.nivInf=res.L(n-1);
+    o.nivSup=res.U(n-1);o.nivInf=res.L(n-1);o.stop=up?res.lo:res.hi;o.ent=up?res.U(n-1):res.L(n-1);
     var tg=up?res.U(ref)+leg:res.L(ref)-leg;o.obj=tg;
     if(res.st==='broken')o.lines.push({a:[res.k,tg],b:[Math.min(n-1+8,res.k+30),tg],r:'target'});
     out.push(o);
@@ -343,6 +353,17 @@ function detecta(b,tf){
     }
     x.lines=x.lines.filter(function(l){return l.r!=='target'||x.obj!=null});
     x.lines.forEach(function(l){if(l.r==='target'){l.a[1]=x.obj;l.b[1]=x.obj}});
+  });
+  res.forEach(function(x){
+    x.rr=null;
+    if(x.estado==='invalid'||x.stop==null||x.a===2)return;
+    var up=x.estado==='broken'?x.brkDir==='alza':FDIR[x.k]==='alcista';
+    var en=x.estado==='broken'?P:(x.nivel!=null?x.nivel:x.ent);
+    var full=x.objF!=null?x.objF:x.obj;
+    if(en==null||full==null)return;
+    if(up?!(x.stop<en&&full>en):!(x.stop>en&&full<en))return;
+    var r=Math.abs(en-x.stop);
+    x.rr={e:en,s:x.stop,t:full,r:Math.abs(full-en)/r,rk:r/en,rw:Math.abs(full-en)/en,r1:(x.obj!=null&&x.objF!=null)?Math.abs(x.obj-en)/r:null};
   });
   return res;
 }
@@ -414,6 +435,28 @@ function vivo(sym,tok){
 }
 function cierra(){try{if(WS){WS.onclose=null;WS.onerror=null;WS.close()}}catch(e){}WS=null;if(POLL){clearInterval(POLL);POLL=null}}
 // ---- cartel ----
+var FIA=null,LY={lin:1,pun:1,obj:1,stp:1,eti:1};
+try{var _ly=JSON.parse(localStorage.getItem('fm.ly')||'null');if(_ly)for(var _k in LY)if(_ly[_k]!=null)LY[_k]=_ly[_k]?1:0}catch(e){}
+var LYN=[['lin','Líneas'],['pun','Puntos'],['obj','Objetivo'],['stp','Stop'],['eti','Etiquetas']];
+function chips(){$('ly').innerHTML=LYN.map(function(z){return'<button class="tab'+(LY[z[0]]?' on':'')+'" data-k="'+z[0]+'">'+z[1]+'</button>'}).join('')}
+$('ly').onclick=function(e){var k=e.target&&e.target.getAttribute&&e.target.getAttribute('data-k');if(!k)return;LY[k]=LY[k]?0:1;try{localStorage.setItem('fm.ly',JSON.stringify(LY))}catch(x){}chips();dibuja()};
+chips();
+function fia(x){
+  if(!FIA||!FIA.g)return null;
+  var tf=ST.tf==='w'?'w':'d',key=x.k+'|'+tf,va=FIA.a&&FIA.a[ST.sym]&&FIA.a[ST.sym][key],pro=va&&va[0]>=5,v=pro?va:FIA.g[key];
+  if(!v||v[0]<8)return null;
+  var p=function(i){return Math.round(100*v[i]/v[0])};
+  return{n:v[0],de:pro?nomAct(ST.sym):'todos los activos',p1:p(1),pf:p(2),ps:p(3),ref:(ST.tf==='w'||ST.tf==='d')?'':' · referencia de velas diarias'};
+}
+function rrTxt(x){
+  var r=x.rr;if(!r)return '';
+  var f1=function(v){return v.toFixed(1).replace('.',',')};
+  return (x.estado==='broken'?'Entrada (precio actual) ':'Si rompe en ')+fmt(r.e)+' · Stop '+fmt(r.s)+' ('+pc(r.s/r.e-1)+') · Objetivo '+fmt(r.t)+' ('+pc(r.t/r.e-1)+') · <b>R:R 1:'+f1(r.r)+'</b>'+(r.r<1?' ⚠ arriesgas más de lo que ganarías':'');
+}
+function fiaTxt(x){
+  var f=fia(x);if(!f)return '';
+  return '📊 Histórico ('+f.n+' rupturas · '+f.de+f.ref+'): '+f.p1+' % llegó al 1.º objetivo, '+f.pf+' % al completo y '+f.ps+' % tocó el stop antes.';
+}
 function estado(){
   var P=PX,e=$('est');if(!BARS.length)return;
   var n=BARS.length;
@@ -425,6 +468,8 @@ function estado(){
     h+=ic+' <b>'+FN[x.k]+'</b> · '+estTxt(x);
     if(x.a===2)extra='Objetivos de la figura ya alcanzados';
     if(x.obj!=null&&x.estado!=='invalid')extra=x.a===1?'Primer objetivo ya alcanzado · siguiente: '+fmt(x.obj)+' ('+pc(x.obj/P-1)+')':'Primer objetivo: '+fmt(x.obj)+' ('+pc(x.obj/P-1)+')'+(x.objF!=null?' · completo: '+fmt(x.objF)+' ('+pc(x.objF/P-1)+')':'');
+    if(x.rr)extra+=(extra?'<br>':'')+rrTxt(x);
+    var ft=fiaTxt(x);if(ft)extra+=(extra?'<br>':'')+ft;
     if(PAT.length>1)extra+=(extra?'<br>':'')+'Hay '+(PAT.length-1)+' formaci'+(PAT.length>2?'ones':'ón')+' más en la tabla.';
   }
   if(ST.fallback)extra+=(extra?'<br>':'')+ST.fallback;
@@ -464,6 +509,7 @@ function dibuja(){
   if(pt){
     var dd=pt.estado==='broken'&&pt.brkDir?(pt.brkDir==='alza'?'alcista':'bajista'):FDIR[pt.k];var rgb=dd==='alcista'?'34,197,94':dd==='bajista'?'239,68,68':'59,130,246';
     pt.lines.forEach(function(ln){
+      if(ln.r==='target'?!LY.obj:!LY.lin)return;
       var x1=X(ln.a[0]),y1=Y(ln.a[1]),x2=X(ln.b[0]),y2=Y(ln.b[1]);
       c.beginPath();c.moveTo(x1,y1);c.lineTo(x2,y2);
       if(ln.r==='neck'){c.strokeStyle='rgba(245,158,11,.95)';c.lineWidth=1.6;c.setLineDash([6,4])}
@@ -472,11 +518,13 @@ function dibuja(){
       else{c.strokeStyle='rgba('+rgb+',.95)';c.lineWidth=1.8;c.setLineDash([])}
       c.stroke();c.setLineDash([]);c.lineWidth=1;
     });
-    pt.piv.forEach(function(q){var px=X(q.i);if(px<L-3||px>pr+3)return;c.fillStyle='rgb('+rgb+')';c.beginPath();c.arc(px,Y(q.p),3,0,6.3);c.fill()});
+    if(LY.pun)pt.piv.forEach(function(q){var px=X(q.i);if(px<L-3||px>pr+3)return;c.fillStyle='rgb('+rgb+')';c.beginPath();c.arc(px,Y(q.p),3,0,6.3);c.fill()});
     var lx=Math.max(L+4,Math.min(pr-150,X(pt.ini))),ly=T+12,tx=FN[pt.k]+' · '+(dd==='alcista'?'alcista ▲':dd==='bajista'?'bajista ▼':'neutra ◆');
-    c.font='bold 11px -apple-system,Segoe UI,sans-serif';c.textBaseline='middle';c.lineWidth=3;c.strokeStyle='rgba(13,17,23,.85)';c.strokeText(tx,lx,ly);c.lineWidth=1;c.fillStyle='#c084fc';c.fillText(tx,lx,ly);
-    if(pt.obj!=null&&pt.estado!=='invalid')labs.push({y:Y(pt.obj),t:fmt(pt.obj),col:rgb});
-    if(pt.nivel!=null)labs.push({y:Y(pt.nivel),t:fmt(pt.nivel),col:'245,158,11'});
+    if(LY.eti){c.font='bold 11px -apple-system,Segoe UI,sans-serif';c.textBaseline='middle';c.lineWidth=3;c.strokeStyle='rgba(13,17,23,.85)';c.strokeText(tx,lx,ly);c.lineWidth=1;c.fillStyle='#c084fc';c.fillText(tx,lx,ly)}
+    if(LY.eti&&LY.obj&&pt.obj!=null&&pt.estado!=='invalid')labs.push({y:Y(pt.obj),t:fmt(pt.obj),col:rgb});
+    if(LY.eti&&LY.lin&&pt.nivel!=null)labs.push({y:Y(pt.nivel),t:fmt(pt.nivel),col:'245,158,11'});
+    if(LY.stp&&pt.rr){var ys=Y(pt.rr.s);c.beginPath();c.moveTo(L,ys);c.lineTo(pr,ys);c.strokeStyle='rgba(239,68,68,.9)';c.lineWidth=1.3;c.setLineDash([3,3]);c.stroke();c.setLineDash([]);c.lineWidth=1;
+      if(LY.eti){c.fillStyle='rgba(239,68,68,.95)';c.font='bold 9px -apple-system,Segoe UI,sans-serif';c.textBaseline='bottom';c.fillText('STOP',L+4,ys-3);labs.push({y:ys,t:fmt(pt.rr.s),col:'239,68,68'})}}
   }
   c.restore();
   var yp0=Math.max(T+9,Math.min(T+ph-9,Y(PX)));
@@ -505,10 +553,11 @@ function dibuja(){
   c.textAlign='left';
   $('rg').textContent=Math.round(pw/cw)+(CUR==='1'?' velas 1H':CUR==='h'?' velas 4H':CUR==='d'?' días':' semanas');
 }
+function fiaMini(x){var f=fia(x);return f?'<br><small style="color:var(--dim)">📊 '+f.p1+' % llega al 1.º obj. · n='+f.n+'</small>':''}
 function tabla(){
-  var tb=$('tb');if(!PAT.length){tb.innerHTML='<tr><td colspan="4" style="color:var(--dim)">Sin formaciones claras.</td></tr>';return}
+  var tb=$('tb');if(!PAT.length){tb.innerHTML='<tr><td colspan="5" style="color:var(--dim)">Sin formaciones claras.</td></tr>';return}
   tb.innerHTML=PAT.map(function(x,i){var dd=x.estado==='broken'&&x.brkDir?(x.brkDir==='alza'?'alcista':'bajista'):FDIR[x.k];var col=dd==='alcista'?'#22c55e':dd==='bajista'?'#ef4444':'#3b82f6';
-    return'<tr data-i="'+i+'" style="cursor:pointer'+(i===SEL?';background:var(--p2)':'')+'"><td><b>'+FN[x.k]+'</b><br><small style="color:var(--dim)">'+FDIR[x.k]+'</small></td><td><span class="bd" style="background:'+col+'">'+estTxt(x)+'</span></td><td class="num">'+x.q+'</td><td class="num">'+(x.obj!=null&&x.estado!=='invalid'?fmt(x.obj)+'<br><small style="color:var(--dim)">'+pc(x.obj/PX-1)+(x.a===1?' · 1.º alcanzado':(x.objF!=null?' · completo '+fmt(x.objF):''))+'</small>':(x.a===2?'alcanzados':'—'))+'</td></tr>'}).join('');
+    return'<tr data-i="'+i+'" style="cursor:pointer'+(i===SEL?';background:var(--p2)':'')+'"><td><b>'+FN[x.k]+'</b><br><small style="color:var(--dim)">'+FDIR[x.k]+'</small>'+fiaMini(x)+'</td><td><span class="bd" style="background:'+col+'">'+estTxt(x)+'</span></td><td class="num">'+x.q+'</td><td class="num">'+(x.obj!=null&&x.estado!=='invalid'?fmt(x.obj)+'<br><small style="color:var(--dim)">'+pc(x.obj/PX-1)+(x.a===1?' · 1.º alcanzado':(x.objF!=null?' · completo '+fmt(x.objF):''))+'</small>':(x.a===2?'alcanzados':'—'))+'</td><td class="num">'+(x.rr?fmt(x.rr.s)+'<br><small style="color:var(--dim)">R:R 1:'+x.rr.r.toFixed(1).replace('.',',')+'</small>':'—')+'</td></tr>'}).join('');
 }
 $('tb').onclick=function(e){var t=e.target;while(t&&t!==this&&!t.getAttribute('data-i'))t=t.parentNode;var i=t&&t.getAttribute&&t.getAttribute('data-i');if(i==null)return;SEL=+i;tabla();dibuja()};
 // ---- controles ----
@@ -583,6 +632,7 @@ $('zr').onclick=function(){resetView();dibuja()};
 })();
 var WEB='https://dashboard482.github.io/dashboard/formaciones.html';
 function abrir(u){try{if(window.Telegram&&Telegram.WebApp&&Telegram.WebApp.openLink)return Telegram.WebApp.openLink(u)}catch(e){}window.open(u,'_blank')}
+try{fetch('fiabilidad.json').then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(j){FIA=j;estado();tabla()}).catch(function(){})}catch(e){}
 $('shx').onclick=function(){abrir('https://twitter.com/intent/tweet?text='+encodeURIComponent('📐 Formaciones en los gráficos: dobles techos, hombro-cabeza-hombro, triángulos... detectados solos, con su objetivo\n🆓 Gratis, sin registrarte en nada: solo ganas de enseñar\nHub Financiero 👉 ')+'&url='+encodeURIComponent(WEB))};
 selector();tabs();actual();
 })();
