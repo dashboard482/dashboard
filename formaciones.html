@@ -392,7 +392,7 @@ function confTxt(x){
     par.push(c.n+' '+ico(d)+' '+FN[c.x.k].toLowerCase());
   });
   if(!tot)return '';
-  return '🧭 Marcos: '+par.join(' · ')+' → '+(ok===tot?'todos van en la misma dirección':ok===0?'los otros marcos van en contra':ok+' de '+tot+' coinciden');
+  return '🧭 Marcos: '+par.join(' · ')+' → '+(ok===tot?(tot===1?'el otro marco con figura va en la misma dirección':'todos van en la misma dirección'):ok===0?(tot===1?'el otro marco con figura va en contra':'los otros marcos van en contra'):ok+' de '+tot+' coinciden');
 }
 function calcula(){
   PAT=[];SEL=0;
