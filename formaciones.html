@@ -64,6 +64,7 @@ details.ex[open] summary::after{content:'▴'}
 <div class="it"><u>Objetivo</u>: se muestra el primer objetivo (mitad del recorrido) y el completo en la tabla. Distancia de la figura (altura del doble techo, de la cabeza al cuello, ancho del triángulo, mástil de la bandera) proyectada desde la ruptura. Es una regla clásica, no una garantía.</div>
 <div class="it"><u>Stop y R:R</u>: el stop es el nivel donde la figura queda invalidada (por encima de los máximos en una figura bajista, por debajo de los mínimos en una alcista). R:R compara lo que arriesgas hasta el stop con lo que ganarías hasta el objetivo completo: 1:2 significa que ganarías el doble de lo que arriesgas. Si el precio ya se ha movido mucho desde la ruptura, el R:R sale peor porque la entrada ya no es la del inicio.</div>
 <div class="it"><u>Histórico</u>: se repasan miles de rupturas pasadas de cada figura con estas mismas reglas y se mide qué pasó después: si llegó al primer objetivo (mitad del recorrido), al completo, o tocó el stop antes (si en la misma vela pasan las dos cosas, se cuenta el stop). Si el activo tiene al menos 5 casos se usan los suyos; si no, los de todos los activos. Se actualiza solo cada semana. El pasado no garantiza el futuro y las rupturas cercanas en el tiempo no son del todo independientes.</div>
+<div class="it"><u>Marcos</u>: la línea 🧭 compara la figura que miras con la mejor figura de los otros marcos (semanal, diario y 4H). Si coinciden en dirección, la señal tiene más respaldo; si van en contra, más cautela. Es una guía, no una garantía.</div>
 <div class="it"><u>Capas</u>: los botones sobre el gráfico (Líneas, Puntos, Objetivo, Stop, Etiquetas) muestran u ocultan cada cosa; se recuerda tu elección.</div>
 <div class="it"><u>Calidad</u> (0–100): lo simétricos que son los picos, cuántos toques tiene y si ya hay ruptura confirmada. Por debajo de 40 no se muestra.</div>
 <div class="it"><u>Colores</u>: verde = figura alcista, rojo = bajista, azul = neutra. Línea ámbar discontinua = cuello. Línea punteada = objetivo. Gestos igual que en Soportes y resistencias: arrastra, pellizca, doble toque para volver.</div>
@@ -369,6 +370,30 @@ function detecta(b,tf){
 }
 /*FIN*/
 
+var CONF={};
+function dirDe(x){return x.estado==='broken'&&x.brkDir?(x.brkDir==='alza'?1:-1):(FDIR[x.k]==='alcista'?1:FDIR[x.k]==='bajista'?-1:0)}
+function calcConf(){
+  CONF={};
+  [['w','Semanal'],['d','Diario'],['h','4H']].forEach(function(z){
+    var bb=D[z[0]]&&D[z[0]].b;if(!bb||bb.length<40)return;
+    var pp=z[0]===CUR?PAT:detecta(bb.map(function(x){return x.slice()}),z[0]);
+    var q=pp.filter(function(x){return x.estado!=='invalid'&&x.a!==2})[0];
+    CONF[z[0]]={n:z[1],x:q||null};
+  });
+}
+function confTxt(x){
+  var d0=dirDe(x);if(!d0)return '';
+  var par=[],ok=0,tot=0,ico=function(d){return d>0?'🟢':d<0?'🔴':'⚪'};
+  ['w','d','h'].forEach(function(t){
+    var c=CONF[t];if(!c)return;
+    if(t===CUR){par.push('<b>'+c.n+' '+ico(d0)+'</b>');return}
+    if(!c.x){par.push(c.n+' ⚪ sin figura');return}
+    var d=dirDe(c.x);tot++;if(d===d0)ok++;
+    par.push(c.n+' '+ico(d)+' '+FN[c.x.k].toLowerCase());
+  });
+  if(!tot)return '';
+  return '🧭 Marcos: '+par.join(' · ')+' → '+(ok===tot?'todos van en la misma dirección':ok===0?'los otros marcos van en contra':ok+' de '+tot+' coinciden');
+}
 function calcula(){
   PAT=[];SEL=0;
   var base=D[CUR]&&D[CUR].b;
@@ -376,6 +401,7 @@ function calcula(){
     var sl=base.map(function(x){return x.slice()});sl[sl.length-1][4]=PX;
     PAT=detecta(sl,CUR);
   }
+  try{calcConf()}catch(e){CONF={}}
 }
 // ---- datos ----
 function cargaFile(pref,sym){return fetch('historico/'+pref+'_'+nombre(sym)+'.json').then(function(r){if(!r.ok)throw 0;return r.json()})}
@@ -472,6 +498,7 @@ function estado(){
     if(x.obj!=null&&x.estado!=='invalid')extra=x.a===1?'Primer objetivo ya alcanzado · siguiente: '+fmt(x.obj)+' ('+pc(x.obj/P-1)+')':'Primer objetivo: '+fmt(x.obj)+' ('+pc(x.obj/P-1)+')'+(x.objF!=null?' · completo: '+fmt(x.objF)+' ('+pc(x.objF/P-1)+')':'');
     if(x.rr)extra+=(extra?'<br>':'')+rrTxt(x);
     var ft=fiaTxt(x);if(ft)extra+=(extra?'<br>':'')+ft;
+    var ct=confTxt(x);if(ct)extra+=(extra?'<br>':'')+ct;
     if(PAT.length>1)extra+=(extra?'<br>':'')+'Hay '+(PAT.length-1)+' formaci'+(PAT.length>2?'ones':'ón')+' más en la tabla.';
   }
   if(ST.fallback)extra+=(extra?'<br>':'')+ST.fallback;
