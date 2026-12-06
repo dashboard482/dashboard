@@ -451,6 +451,8 @@ function fia(x){
 function rrTxt(x){
   var r=x.rr;if(!r)return '';
   var f1=function(v){return v.toFixed(1).replace('.',',')};
+  var rec=0;if(x.estado==='broken'&&x.nivel!=null&&Math.abs(r.t-x.nivel)>0)rec=Math.abs(r.e-x.nivel)/Math.abs(r.t-x.nivel);
+  if(rec>0.4)return 'Ruptura ya recorrida ('+Math.round(Math.min(rec,9.99)*100)+' % del camino al objetivo): entrar ahora no compensa. Con entrada en '+fmt(r.e)+' el stop quedaría en '+fmt(r.s)+' ('+pc(r.s/r.e-1)+') y el R:R sería 1:'+f1(r.r)+'.';
   return (x.estado==='broken'?'Entrada (precio actual) ':'Si rompe en ')+fmt(r.e)+' · Stop '+fmt(r.s)+' ('+pc(r.s/r.e-1)+') · Objetivo '+fmt(r.t)+' ('+pc(r.t/r.e-1)+') · <b>R:R 1:'+f1(r.r)+'</b>'+(r.r<1?' ⚠ arriesgas más de lo que ganarías':'');
 }
 function fiaTxt(x){
