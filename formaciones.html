@@ -524,7 +524,7 @@ function dibuja(){
     if(LY.eti&&LY.obj&&pt.obj!=null&&pt.estado!=='invalid')labs.push({y:Y(pt.obj),t:fmt(pt.obj),col:rgb});
     if(LY.eti&&LY.lin&&pt.nivel!=null)labs.push({y:Y(pt.nivel),t:fmt(pt.nivel),col:'245,158,11'});
     if(LY.stp&&pt.rr){var ys=Y(pt.rr.s);c.beginPath();c.moveTo(L,ys);c.lineTo(pr,ys);c.strokeStyle='rgba(239,68,68,.9)';c.lineWidth=1.3;c.setLineDash([3,3]);c.stroke();c.setLineDash([]);c.lineWidth=1;
-      if(LY.eti){c.fillStyle='rgba(239,68,68,.95)';c.font='bold 9px -apple-system,Segoe UI,sans-serif';c.textBaseline='bottom';c.fillText('STOP',L+4,ys-3);labs.push({y:ys,t:fmt(pt.rr.s),col:'239,68,68'})}}
+      if(LY.eti){c.fillStyle='rgba(239,68,68,.95)';c.font='bold 9px -apple-system,Segoe UI,sans-serif';var ab=ys>16;c.textBaseline=ab?'bottom':'top';c.fillText('STOP',L+4,ab?ys-3:ys+3);labs.push({y:ys,t:fmt(pt.rr.s),col:'239,68,68'})}}
   }
   c.restore();
   var yp0=Math.max(T+9,Math.min(T+ph-9,Y(PX)));
