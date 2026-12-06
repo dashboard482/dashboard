@@ -464,8 +464,10 @@ function cierra(){try{if(WS){WS.onclose=null;WS.onerror=null;WS.close()}}catch(e
 var FIA=null,LY={lin:1,pun:1,obj:1,stp:1,eti:1};
 try{var _ly=JSON.parse(localStorage.getItem('fm.ly')||'null');if(_ly)for(var _k in LY)if(_ly[_k]!=null)LY[_k]=_ly[_k]?1:0}catch(e){}
 var LYN=[['lin','Líneas'],['pun','Puntos'],['obj','Objetivo'],['stp','Stop'],['eti','Etiquetas']];
-function chips(){$('ly').innerHTML=LYN.map(function(z){return'<button class="tab'+(LY[z[0]]?' on':'')+'" data-k="'+z[0]+'">'+z[1]+'</button>'}).join('')}
-$('ly').onclick=function(e){var k=e.target&&e.target.getAttribute&&e.target.getAttribute('data-k');if(!k)return;LY[k]=LY[k]?0:1;try{localStorage.setItem('fm.ly',JSON.stringify(LY))}catch(x){}chips();dibuja()};
+function chips(){var h=LYN.map(function(z){return'<button class="tab'+(LY[z[0]]?' on':'')+'" data-k="'+z[0]+'">'+z[1]+'</button>'}).join('');
+  if(typeof PAT!=='undefined'&&PAT.length>1)h+='<div style="flex-basis:100%;font-size:11px;color:var(--dim);margin-top:2px">Figuras detectadas (toca para verlas):</div>'+PAT.map(function(x,i){var c=0,t=0;PAT.forEach(function(y,j){if(y.k===x.k){t++;if(j<=i)c++}});return'<button class="tab'+(i===SEL?' on':'')+'" data-p="'+i+'">'+FN[x.k]+(t>1?' '+c:'')+'</button>'}).join('');
+  $('ly').innerHTML=h}
+$('ly').onclick=function(e){var p=e.target&&e.target.getAttribute&&e.target.getAttribute('data-p');if(p!=null&&p!==''){SEL=+p;tabla();estado();dibuja();return}var k=e.target&&e.target.getAttribute&&e.target.getAttribute('data-k');if(!k)return;LY[k]=LY[k]?0:1;try{localStorage.setItem('fm.ly',JSON.stringify(LY))}catch(x){}chips();dibuja()};
 chips();
 function fia(x){
   if(!FIA||!FIA.g)return null;
@@ -489,7 +491,7 @@ function estado(){
   var P=PX,e=$('est');if(!BARS.length)return;
   var n=BARS.length;
   var h='<b>'+nomAct(ST.sym)+'</b> · '+fmt(P)+(BIN[ST.sym]?'<span class="live '+(LIVE?'on':'off')+'">'+(LIVE?'● EN DIRECTO':'retrasado')+'</span>':'<span class="live off">retrasado</span>')+'<br>';
-  var x=PAT[0],extra='';
+  var x=PAT[SEL]||PAT[0],extra='';
   if(!x)h+='🔍 Sin formaciones claras en este marco';
   else{
     var dd=x.estado==='broken'&&x.brkDir?(x.brkDir==='alza'?'alcista':'bajista'):FDIR[x.k];var ic=dd==='alcista'?'🟢':dd==='bajista'?'🔴':'🔵';
@@ -499,7 +501,7 @@ function estado(){
     if(x.rr)extra+=(extra?'<br>':'')+rrTxt(x);
     var ft=fiaTxt(x);if(ft)extra+=(extra?'<br>':'')+ft;
     var ct=confTxt(x);if(ct)extra+=(extra?'<br>':'')+ct;
-    if(PAT.length>1)extra+=(extra?'<br>':'')+'Hay '+(PAT.length-1)+' formaci'+(PAT.length>2?'ones':'ón')+' más en la tabla.';
+    if(PAT.length>1)extra+=(extra?'<br>':'')+'Hay '+(PAT.length-1)+' formaci'+(PAT.length>2?'ones':'ón')+' más: toca su nombre sobre el gráfico (o en la tabla) para verla; ahora ves la n.º '+(SEL+1)+' de '+PAT.length+'.';
   }
   if(ST.fallback)extra+=(extra?'<br>':'')+ST.fallback;
   e.innerHTML=h+(extra?'<small>'+extra+'</small>':'');
@@ -583,12 +585,13 @@ function dibuja(){
   $('rg').textContent=Math.round(pw/cw)+(CUR==='1'?' velas 1H':CUR==='h'?' velas 4H':CUR==='d'?' días':' semanas');
 }
 function fiaMini(x){var f=fia(x);return f?'<br><small style="color:var(--dim)">📊 '+f.p1+' % llega al 1.º obj. · n='+f.n+'</small>':''}
-function tabla(){
+function tabla(){try{chips()}catch(e){}
+ 
   var tb=$('tb');if(!PAT.length){tb.innerHTML='<tr><td colspan="5" style="color:var(--dim)">Sin formaciones claras.</td></tr>';return}
   tb.innerHTML=PAT.map(function(x,i){var dd=x.estado==='broken'&&x.brkDir?(x.brkDir==='alza'?'alcista':'bajista'):FDIR[x.k];var col=dd==='alcista'?'#22c55e':dd==='bajista'?'#ef4444':'#3b82f6';
     return'<tr data-i="'+i+'" style="cursor:pointer'+(i===SEL?';background:var(--p2)':'')+'"><td><b>'+FN[x.k]+'</b><br><small style="color:var(--dim)">'+FDIR[x.k]+'</small>'+fiaMini(x)+'</td><td><span class="bd" style="background:'+col+'">'+estTxt(x)+'</span></td><td class="num">'+x.q+'</td><td class="num">'+(x.obj!=null&&x.estado!=='invalid'?fmt(x.obj)+'<br><small style="color:var(--dim)">'+pc(x.obj/PX-1)+(x.a===1?' · 1.º alcanzado':(x.objF!=null?' · completo '+fmt(x.objF):''))+'</small>':(x.a===2?'alcanzados':'—'))+'</td><td class="num">'+(x.rr?fmt(x.rr.s)+'<br><small style="color:var(--dim)">R:R 1:'+x.rr.r.toFixed(1).replace('.',',')+'</small>':'—')+'</td></tr>'}).join('');
 }
-$('tb').onclick=function(e){var t=e.target;while(t&&t!==this&&!t.getAttribute('data-i'))t=t.parentNode;var i=t&&t.getAttribute&&t.getAttribute('data-i');if(i==null)return;SEL=+i;tabla();dibuja()};
+$('tb').onclick=function(e){var t=e.target;while(t&&t!==this&&!t.getAttribute('data-i'))t=t.parentNode;var i=t&&t.getAttribute&&t.getAttribute('data-i');if(i==null)return;SEL=+i;tabla();estado();dibuja()};
 // ---- controles ----
 function selector(){
   var pk=$('pk'),pq=$('pq'),pl=$('pl');
