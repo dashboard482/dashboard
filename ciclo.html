@@ -63,6 +63,7 @@ svg text{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-ser
     <h2>Cómo se calcula</h2>
     <div class="txt">
       <p>La curva es el ciclo de mercado clásico: <b>Pico → Contracción → Suelo → Expansión → Recuperación → Prosperidad</b>. BTC se coloca sobre ella con datos reales de este ciclo: cuánto se ha recuperado desde el mínimo posterior al máximo (peso 80%) y el RSI diario (peso 20%).</p>
+      <p>El máximo del ciclo es el mismo que usa la página de Halvings (126.080 $ salvo que el precio lo supere) y el mínimo es el más bajo desde entonces. Hasta recuperar un 25% de la caída se habla de "zona de suelo" sin confirmar: un rebote desde mínimos puede ser solo eso, un rebote.</p>
       <p>Es una aproximación visual, no una predicción: describe en qué tramo parece estar el mercado, no hacia dónde irá.</p>
     </div>
     <p class="note">Datos: Binance (cierres diarios, 4º halving el 19 abril 2024). Información, no asesoramiento financiero.</p>
@@ -113,14 +114,19 @@ function rsi14(c){
 var HALV=Date.UTC(2024,3,19);
 function calc(k){
   var c=k.map(function(x){return x.c}),n=c.length,price=c[n-1];
-  var ia=0;c.forEach(function(v,i){if(v>c[ia])ia=i});
-  var ath=c[ia],low=Math.min.apply(null,c.slice(ia)),distAth=(price-ath)/ath*100;
+  /* mismo máximo que la página de Halvings: 126.080 $ salvo que las velas (máximos) desde el halving muestren uno mayor */
+  var ia=-1,ath=126080,athT=Date.UTC(2025,9,6);
+  k.forEach(function(x,i){if(x.t>=HALV&&x.h>ath){ath=x.h;ia=i;athT=x.t}});
+  if(ia<0){var best=1e99;k.forEach(function(x,i){var dd=Math.abs(x.t-athT);if(dd<best){best=dd;ia=i}})}
+  if(price>ath){ath=price;ia=n-1}
+  var low=Math.min.apply(null,k.slice(ia).map(function(x){return x.l}));if(price<low)low=price;
+  var distAth=(price-ath)/ath*100;
   var rec=ath>low?(price-low)/(ath-low):0.5;rec=Math.max(0,Math.min(1,rec));
   var rsi=rsi14(c.slice(-220));
   var rj=Math.max(0,Math.min(1,(rsi-30)/40)),av=rec*0.8+rj*0.2,xf=0.5+av*0.5;
-  var fase=rec<0.15?'Suelo (saliendo de mínimos)':rec<0.45?'Expansión temprana':rec<0.75?'Expansión / Recuperación':'Recuperación avanzada (cerca de máximos previos)';
+  var fase=rec<0.25?'Zona de suelo: rebote desde mínimos, sin confirmar':rec<0.45?'Expansión temprana':rec<0.75?'Expansión / Recuperación':'Recuperación avanzada (cerca de máximos previos)';
   var meses=Math.floor((Date.now()-HALV)/864e5/30);
-  return{price:price,ath:ath,low:low,distAth:distAth,rec:rec,rsi:rsi,xf:xf,fase:fase,meses:meses,athT:k[ia].t};
+  return{price:price,ath:ath,low:low,distAth:distAth,rec:rec,rsi:rsi,xf:xf,fase:fase,meses:meses,athT:athT};
 }
 function col(f){return f>.8?'#ff3333':f>.55?'#ff9900':f>.45?'#ffcc00':f>.2?'#66cc66':'#3388ff'}
 function curve(R){
@@ -129,9 +135,9 @@ function curve(R){
     s+='<line x1="'+X(a).toFixed(1)+'" y1="'+Y(a).toFixed(1)+'" x2="'+X(b).toFixed(1)+'" y2="'+Y(b).toFixed(1)+'" stroke="'+col(f)+'" stroke-width="5" stroke-linecap="round"/>'}
   var d=css('--dim'),st=css('--strong');
   var T=function(x,y,t,sz,c,an,w){return'<text x="'+x+'" y="'+y+'" font-size="'+sz+'" fill="'+c+'" text-anchor="'+an+'" font-weight="'+(w||600)+'">'+t+'</text>'};
-  s+=T(X(0)+2,CY-AMP-16,'PICO',12,st,'start',700)+T(X(0)+2,CY-AMP-7,'Riesgo máximo',8,d,'start');
-  s+=T(X(.5),CY+AMP+18,'SUELO',12,st,'middle',700)+T(X(.5),CY+AMP+29,'Oportunidad máxima',8,d,'middle');
-  s+=T(X(.22),CY-2,'Contracción',10,d,'middle')+T(X(.66),CY-14,'Expansión',10,d,'middle')+T(X(.86),CY+96,'Recuperación',10,d,'middle')+T(X(.97),CY-40,'Prosperidad',10,d,'end');
+  s+=T(X(0)+2,CY-AMP-16,'PICO',12,st,'start',700)+T(X(0)+2,CY-AMP-7,'Zona de máximos del ciclo',8,d,'start');
+  s+=T(X(.5),CY+AMP+18,'SUELO',12,st,'middle',700)+T(X(.5),CY+AMP+29,'Zona de mínimos del ciclo',8,d,'middle');
+  s+=T(X(.22)-16,CY-4,'Contracción',10,d,'end')+T(X(.66),CY-14,'Expansión',10,d,'middle')+T(X(.86),CY+96,'Recuperación',10,d,'middle')+T(X(.97),CY-AMP-16,'Prosperidad',10,d,'end');
   var mx=X(R.xf),my=Y(R.xf);
   s+='<circle cx="'+mx.toFixed(1)+'" cy="'+my.toFixed(1)+'" r="9" fill="#f7931a" stroke="#fff" stroke-width="2.5"/>';
   var lab='BTC AHORA '+usd(R.price),bw=lab.length*6.3+14,bx=Math.min(Math.max(mx-bw/2,4),396-bw),by=my-40;
@@ -145,6 +151,11 @@ klines('1d',1000).then(function(k){
   $('fase').textContent=R.fase;$('fsub').textContent='Recuperado el '+Math.round(R.rec*100)+'% de la caída desde el máximo';
   $('sP').textContent=usd(R.price);$('sM').textContent=R.meses;$('sD').textContent=(R.distAth>=0?'+':'')+R.distAth.toFixed(1)+'%';$('sR').textContent=R.rsi.toFixed(1);
   $('sA').textContent=usd(R.ath);$('sL').textContent=usd(R.low);
+  var cx=document.createElement('div');cx.className='sub';cx.style.marginTop='8px';cx.id='fctx';
+  var msg='';
+  if(R.price<58000)msg='Contexto: el precio está por debajo de la zona suelo estimada en la página de Halvings ($58K-$78K). Este ciclo se está apartando del modelo de los anteriores.';
+  else if(R.price<=78000)msg='Contexto: el precio está dentro de la zona suelo estimada en la página de Halvings ($58K-$78K).';
+  if(msg){cx.textContent=msg;$('fsub').parentNode.insertBefore(cx,$('fsub').nextSibling)}
 }).catch(function(){$('fase').textContent='Sin datos';$('err').hidden=false;$('err').textContent='No se pudo cargar el histórico de BTC. Reintenta en un momento.'});
 window.addEventListener('resize',function(){if(R)curve(R)});
 
