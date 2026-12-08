@@ -15,7 +15,7 @@ jobs:
           mkdir -p historico
           python3 - <<'PY'
           import json, re, time, urllib.request
-          SYMS = ["ANT", "NVDA", "AVGO", "PLTR", "AMD", "TSM", "ARM", "SMCI", "CRWV", "MU", "QCOM", "INTC", "ASML", "AMAT", "LRCX", "MRVL", "DELL", "SNOW", "ORCL", "CRM", "NOW", "ADBE", "PANW", "CRWD", "DDOG", "AAPL", "MSFT", "AMZN", "GOOGL", "META", "TSLA", "NFLX", "CSCO", "IBM", "SPCX", "RKLB", "IONQ", "MP", "RBLX", "RDDT", "SHOP", "SPOT", "ABNB", "UBER", "COIN", "MSTR", "MARA", "CRCL", "HOOD", "PURR", "IBIT", "BTC-USD", "ETH-USD", "SOL-USD", "BNB-USD", "XRP-USD", "ADA-USD", "AVAX-USD", "LINK-USD", "DOGE-USD", "DOT-USD", "LTC-USD", "NEAR-USD", "SUI20947-USD", "HYPE32196-USD", "GC=F", "SI=F", "HG=F", "PL=F", "CL=F", "BZ=F", "NG=F", "KC=F", "ZW=F", "URA", "EURUSD=X", "DX-Y.NYB", "^GSPC", "^IXIC", "^NDX", "^DJI", "^RUT", "^IBEX", "^GDAXI", "^STOXX50E", "^FTSE", "^FCHI", "^N225", "^VIX", "^TNX", "SAN.MC", "BBVA.MC", "ITX.MC", "IBE.MC", "TEF.MC", "REP.MC", "CABK.MC", "ELE.MC", "AMS.MC", "NTGY.MC", "BKT.MC", "SAB.MC", "ACS.MC", "FER.MC", "GRF.MC", "MAP.MC", "CLNX.MC", "IAG.MC", "ANA.MC", "ENG.MC", "RED.MC", "AENA.MC", "ROVI.MC", "IDR.MC", "ACX.MC", "COL.MC", "SAP", "SIE.DE", "ALV.DE", "MBG.DE", "BMW.DE", "MC.PA", "TTE.PA", "AIR.PA", "NESN.SW", "NOVN.SW", "NVO", "SHEL", "AZN", "JPM", "V", "MA", "PYPL", "BRK-B", "BAC", "GS", "MS", "C", "WFC", "WMT", "COST", "KO", "PEP", "SBUX", "NKE", "DIS", "PG", "HD", "BKNG", "JNJ", "LLY", "UNH", "PFE", "MRK", "ABBV", "XOM", "CVX", "BA", "LMT", "RTX", "CAT", "GE", "DE", "F", "BABA", "SPY", "QQQ", "DIA", "IWM", "SMH", "XLK", "XLF", "XLE", "GLD", "SLV", "TLT", "ARKK", "EEM"]
+          SYMS = ["ANT", "NVDA", "AVGO", "PLTR", "AMD", "TSM", "ARM", "SMCI", "CRWV", "MU", "QCOM", "INTC", "ASML", "AMAT", "LRCX", "MRVL", "DELL", "SNOW", "ORCL", "CRM", "NOW", "ADBE", "PANW", "CRWD", "DDOG", "AAPL", "MSFT", "AMZN", "GOOGL", "META", "TSLA", "NFLX", "CSCO", "IBM", "SPCX", "RKLB", "IONQ", "MP", "RBLX", "RDDT", "SHOP", "SPOT", "ABNB", "UBER", "COIN", "MSTR", "MARA", "CRCL", "HOOD", "PURR", "IBIT", "BTC-USD", "ETH-USD", "SOL-USD", "BNB-USD", "XRP-USD", "ADA-USD", "AVAX-USD", "LINK-USD", "DOGE-USD", "DOT-USD", "LTC-USD", "NEAR-USD", "SUI20947-USD", "HYPE32196-USD", "GC=F", "SI=F", "HG=F", "PL=F", "CL=F", "BZ=F", "NG=F", "KC=F", "ZW=F", "URA", "EURUSD=X", "DX-Y.NYB", "^GSPC", "^IXIC", "^NDX", "^DJI", "^RUT", "^IBEX", "^GDAXI", "^STOXX50E", "^FTSE", "^FCHI", "^N225", "^HSI", "^VIX", "^TNX", "SAN.MC", "BBVA.MC", "ITX.MC", "IBE.MC", "TEF.MC", "REP.MC", "CABK.MC", "ELE.MC", "AMS.MC", "NTGY.MC", "BKT.MC", "SAB.MC", "ACS.MC", "FER.MC", "GRF.MC", "MAP.MC", "CLNX.MC", "IAG.MC", "ANA.MC", "ENG.MC", "RED.MC", "AENA.MC", "ROVI.MC", "IDR.MC", "ACX.MC", "COL.MC", "SAP", "SIE.DE", "ALV.DE", "MBG.DE", "BMW.DE", "MC.PA", "TTE.PA", "AIR.PA", "NESN.SW", "NOVN.SW", "NVO", "SHEL", "AZN", "JPM", "V", "MA", "PYPL", "BRK-B", "BAC", "GS", "MS", "C", "WFC", "WMT", "COST", "KO", "PEP", "SBUX", "NKE", "DIS", "PG", "HD", "BKNG", "JNJ", "LLY", "UNH", "PFE", "MRK", "ABBV", "XOM", "CVX", "BA", "LMT", "RTX", "CAT", "GE", "DE", "F", "BABA", "SPY", "QQQ", "DIA", "IWM", "SMH", "XLK", "XLF", "XLE", "GLD", "SLV", "TLT", "ARKK", "EEM"]
           def get(u):
               r = urllib.request.Request(u, headers={'User-Agent': 'Mozilla/5.0'})
               return json.load(urllib.request.urlopen(r, timeout=30))
@@ -53,6 +53,9 @@ jobs:
           if ok < len(SYMS) * 0.5:
               raise SystemExit('demasiados fallos')
           PY
+      - name: Actualizar históricos largos
+        if: always()
+        run: node actualiza_largos.js
       - name: Guardar
         if: always()
         run: |
