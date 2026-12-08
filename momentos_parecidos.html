@@ -337,7 +337,7 @@ function analiza(){
     ls+='<div class="li"><span>'+fd(D.T[s[0]])+'</span><span class="dim">'+P.hs[1][1]+' <b class="'+cl(f1)+'">'+pc(f1)+'</b> · '+P.hs[2][1]+' <b class="'+cl(f3)+'">'+pc(f3)+'</b></span></div>'});
   $('ls').innerHTML=ls;
   $('cap').textContent='Hoy: '+a[1]+' lleva '+pc(C[T]/C[T-W]-1)+' en las últimas '+W+' sesiones. Cada línea celeste es un momento del pasado, alineado para acabar hoy.';
-  $('est').textContent='Datos hasta '+fd(D.T[T])+' · '+fmt(D.n,0)+' sesiones desde '+new Date(D.T[0]).getUTCFullYear()+(D.base&&dia(D.T[D.n-1])<=dia(D.base)?' · de la última descarga guardada (los días recientes no se pudieron añadir)':'');
+  $('est').textContent='Datos hasta '+fd(D.T[T])+' · '+fmt(D.n,0)+' sesiones desde '+new Date(D.T[0]).getUTCFullYear()+(D.base&&dia(D.T[D.n-1])<=dia(D.base)&&Date.now()-D.T[D.n-1]>4*864e5?' · de la última descarga guardada (los días recientes no se pudieron añadir)':'');
   lanzaBt();
 }
 function lanzaBt(){
