@@ -53,6 +53,7 @@ tr.now td{background:var(--p2)}
 details summary{cursor:pointer;font-weight:600;color:var(--st);font-size:13.5px}
 details p,details li{font-size:13px;line-height:1.55}
 .tip{position:absolute;pointer-events:none;background:var(--pn);border:1px solid var(--bd);border-radius:8px;padding:6px 8px;font-size:12px;color:var(--st);display:none;white-space:nowrap;box-shadow:0 4px 14px rgba(0,0,0,.25)}
+.big{font-size:13.5px;line-height:1.55;color:var(--ink)}
 .nota{font-size:11.5px;color:var(--dim);line-height:1.5;margin-top:14px}
 @media(max-width:520px){.gauge{flex-basis:100%}.gauge svg{max-width:260px;margin:0 auto}.kp b{font-size:15px}}
 </style></head><body>
@@ -73,9 +74,11 @@ details p,details li{font-size:13px;line-height:1.55}
 <div style="position:relative"><canvas id="cv"></canvas><div class="tip" id="tip"></div></div>
 <div class="sub" style="margin-top:6px">Fondo de color = zona del termómetro. Toca o pasa el dedo por el gráfico para ver cada día.</div></div>
 
-<div class="card" id="cb" style="display:none"><h2>🧪 ¿Qué pasó después? (1 mes)</h2>
+<div class="card" id="cb" style="display:none"><h2>🧪 ¿Qué pasó después?</h2>
+<div class="chips" id="hz"></div>
 <div class="sub" id="cbs" style="margin-bottom:8px"></div>
-<table><thead><tr><th>Zona</th><th>Días</th><th>S&amp;P 500<br>media</th><th>S&amp;P 500<br>% sube</th><th>Bitcoin<br>media</th><th>Bitcoin<br>% sube</th></tr></thead><tbody id="tb"></tbody></table>
+<div style="overflow-x:auto"><table><thead><tr><th>Zona</th><th>S&amp;P 500</th><th>Nasdaq</th><th>Oro</th><th>Bitcoin</th></tr></thead><tbody id="tb"></tbody></table></div>
+<div class="big" id="cbr" style="margin-top:10px"></div>
 <div class="sub" style="margin-top:8px" id="cbn"></div></div>
 
 <div class="card"><details><summary>❓ Cómo se calcula y cómo leerlo</summary>
@@ -92,7 +95,7 @@ details p,details li{font-size:13px;line-height:1.55}
 <li><b>Liquidez neta de la Fed:</b> balance de la Fed − cuenta del Tesoro − repos inversos, cambio en 3 meses (desde 2020).</li>
 </ul>
 <p><b>Zonas:</b> 0–20 refugio extremo · 20–40 refugio · 40–60 neutral · 60–80 riesgo · 80–100 euforia.</p>
-<p><b>Cómo usarlo:</b> no es una señal de compra o venta. Sirve para saber <b>en qué clima</b> opera el mercado. Históricamente, los extremos de refugio han coincidido muchas veces con buenos momentos para comprar a medio plazo, y la euforia, con más riesgo de corrección. La tabla «¿Qué pasó después?» lo mide con datos reales; los días se solapan, así que tómalo como orientación, no como estadística exacta.</p>
+<p><b>Cómo usarlo:</b> no es una señal de compra o venta. Sirve para saber <b>en qué clima</b> opera el mercado. Históricamente, los extremos de refugio han coincidido muchas veces con buenos momentos para comprar a medio plazo, y la euforia, con más riesgo de corrección. La tabla «¿Qué pasó después?» lo mide con datos reales a 1, 3, 6 y 12 meses; los días se solapan, así que tómalo como orientación, no como estadística exacta.</p>
 <p><b>Datos:</b> cierres diarios (Yahoo Finance y FRED), actualizados automáticamente cada día de mercado tras el cierre de Wall Street.</p>
 </details></div>
 
@@ -188,20 +191,15 @@ function render(dias,T,F,S,i0){
  var L=F.filter(function(x){return x.p[n]!=null}).sort(function(a,b){return b.p[n]-a.p[n]});
  $('fs').innerHTML=L.map(function(x){var p=x.p[n],zz=zona(p);return '<div class="f"><div class="fh"><span><span class="dot" style="background:'+col(zz.c)+'"></span>'+x.n+'</span><span style="color:'+col(zz.c)+'">'+fmt(p,0)+'</span></div><div class="fd">'+x.v.call(x,n)+'</div><div class="fb"><i style="left:'+p+'%"></i></div></div>'}).join('');
  $('cf').style.display='';
- // tabla: rentabilidad a 1 mes por zona
- var spx=S.spx,btc=S.btc,B=ZONAS.map(function(){return{n:0,s:0,u:0,bn:0,bs:0,bu:0}});
- for(j=i0;j<=n-21;j++){if(T[j]==null)continue;var b=B[ZONAS.indexOf(zona(T[j]))];
-  if(spx[j]&&spx[j+21]){var rr=spx[j+21]/spx[j]-1;b.n++;b.s+=rr;if(rr>0)b.u++}
-  if(btc[j]&&btc[j+21]){var rb=btc[j+21]/btc[j]-1;b.bn++;b.bs+=rb;if(rb>0)b.bu++}}
- var base={n:0,s:0,u:0};B.forEach(function(b){base.n+=b.n;base.s+=b.s;base.u+=b.u});
- $('tb').innerHTML=B.map(function(b,k){var Z=ZONAS[k];return '<tr'+(k===zi?' class="now"':'')+'><td><span class="dot" style="background:'+col(Z.c)+'"></span>'+Z.n+(k===zi?' <b>← hoy</b>':'')+'</td><td>'+b.n.toLocaleString('es-ES')+'</td>'+
-  '<td class="'+(b.s>=0?'up':'dn')+'">'+(b.n?pct(b.s/b.n):'—')+'</td><td>'+(b.n?fmt(b.u/b.n*100,0)+' %':'—')+'</td>'+
-  '<td class="'+(b.bs>=0?'up':'dn')+'">'+(b.bn>=20?pct(b.bs/b.bn):'—')+'</td><td>'+(b.bn>=20?fmt(b.bu/b.bn*100,0)+' %':'—')+'</td></tr>'}).join('');
- $('cbs').innerHTML='Rentabilidad media en las <b>21 sesiones siguientes</b> (≈1 mes) según la zona en la que estaba el termómetro. Desde '+fecha(dias[i0])+'.';
- $('cbn').innerHTML='Referencia: cualquier día al azar, el S&amp;P 500 ganó de media '+pct(base.s/base.n)+' a 1 mes y subió el '+fmt(base.u/base.n*100,0)+' % de las veces. Bitcoin solo cuenta desde 2015. Los días se solapan: es orientativo.';
+ // tabla: qué pasó después, por zona y plazo
+ TB={T:T,S:S,i0:i0,n:n,zi:zi,dias:dias,h:63};
+ var HZ=[[21,'1 mes'],[63,'3 meses'],[126,'6 meses'],[252,'12 meses']];
+ $('hz').innerHTML=HZ.map(function(x){return '<button class="chip'+(x[0]===TB.h?' on':'')+'" data-h="'+x[0]+'">'+x[1]+'</button>'}).join('');
+ $('hz').onclick=function(e){var h=e.target.getAttribute&&e.target.getAttribute('data-h');if(!h)return;TB.h=+h;[].forEach.call($('hz').children,function(c){c.className='chip'+(+c.getAttribute('data-h')===TB.h?' on':'')});tablaZ()};
+ tablaZ();
  $('cb').style.display='';
  // gráfico
- G={dias:dias,T:T,spx:spx,i0:i0,n:n,rg:'5a'};
+ G={dias:dias,T:T,spx:S.spx,i0:i0,n:n,rg:'5a'};
  var R=[['1a','1 año'],['3a','3 años'],['5a','5 años'],['10a','10 años'],['todo','Todo']];
  $('rg').innerHTML=R.map(function(x){return '<button class="chip'+(x[0]===G.rg?' on':'')+'" data-r="'+x[0]+'">'+x[1]+'</button>'}).join('');
  $('rg').onclick=function(e){var r=e.target.getAttribute&&e.target.getAttribute('data-r');if(!r)return;G.rg=r;[].forEach.call($('rg').children,function(c){c.className='chip'+(c.getAttribute('data-r')===r?' on':'')});dibuja()};
@@ -211,6 +209,30 @@ function render(dias,T,F,S,i0){
  $('shx').onclick=function(){var t='🌡️ Termómetro de mercado: '+fmt(v,0)+'/100 → '+z.e+' '+z.n+(m1!=null?' ('+(v-m1>=0?'+':'−')+fmt(Math.abs(v-m1),0)+' en un mes)':'')+
   '\nVIX, tendencia del S&P 500, dólar, tipos, cobre/oro, Bitcoin y liquidez de la Fed en un solo número.\nGratis, sin registrarse y solo con ánimo de formación 👉 ';
   abrir('https://twitter.com/intent/tweet?text='+encodeURIComponent(t)+'&url='+encodeURIComponent(WEB))};
+}
+
+var TB={};
+var ACT=[['spx','S&P 500'],['ixic','Nasdaq'],['oro','Oro'],['btc','Bitcoin']];
+function mediana(a){if(!a.length)return null;a=a.slice().sort(function(x,y){return x-y});var m=a.length>>1;return a.length%2?a[m]:(a[m-1]+a[m])/2}
+function tablaZ(){
+ var T=TB.T,S=TB.S,h=TB.h,R=ZONAS.map(function(){return ACT.map(function(){return[]})}),base=ACT.map(function(){return[]}),dz=ZONAS.map(function(){return 0});
+ for(var j=TB.i0;j<=TB.n-h;j++){if(T[j]==null)continue;var k=ZONAS.indexOf(zona(T[j]));dz[k]++;
+  ACT.forEach(function(a,q){var s=S[a[0]],x=s[j],y=s[j+h];if(x&&y){R[k][q].push(y/x-1);base[q].push(y/x-1)}})}
+ function celda(v){if(v.length<20)return '<td class="dim">—</td>';var m=mediana(v),u=v.filter(function(r){return r>0}).length/v.length;
+  return '<td><span class="'+(m>=0?'up':'dn')+'">'+pct(m)+'</span><br><small class="dim">sube '+fmt(u*100,0)+' %</small></td>'}
+ var html=R.map(function(fila,k){var Z=ZONAS[k];return '<tr'+(k===TB.zi?' class="now"':'')+'><td><span class="dot" style="background:'+col(Z.c)+'"></span>'+Z.n+(k===TB.zi?' <b>← hoy</b>':'')+'<br><small class="dim">'+dz[k].toLocaleString('es-ES')+' días</small></td>'+fila.map(celda).join('')+'</tr>'}).join('');
+ html+='<tr><td><b>Cualquier día</b><br><small class="dim">referencia</small></td>'+base.map(celda).join('')+'</tr>';
+ $('tb').innerHTML=html;
+ var hn={21:'1 mes',63:'3 meses',126:'6 meses',252:'12 meses'}[h];
+ $('cbs').innerHTML='Lo que pasó en los <b>'+hn+'</b> siguientes según la zona en la que estaba el termómetro: rentabilidad <b>típica</b> (mediana, sin que unos pocos casos extremos la inflen) y % de veces que subió. Desde '+fecha(TB.dias[TB.i0])+'.';
+ // lectura automática de la zona de hoy
+ var hoy=R[TB.zi],Z=ZONAS[TB.zi],tx=[];
+ ACT.forEach(function(a,q){var v=hoy[q],b=base[q];if(v.length<20||b.length<20)return;var u=v.filter(function(r){return r>0}).length/v.length,ub=b.filter(function(r){return r>0}).length/b.length,m=mediana(v),mb=mediana(b);
+  var mejor=(u-ub>0.04&&m>mb)?'mejor':(ub-u>0.04&&m<mb)?'peor':'parecido';tx.push({a:a[1],u:u,m:m,c:mejor})});
+ if(tx.length){tx.sort(function(x,y){return y.u-x.u});
+  $('cbr').innerHTML='📌 <b>En zona '+Z.n+', a '+hn+'</b>: '+tx.map(function(t){return '<b>'+t.a+'</b> '+pct(t.m)+' (sube '+fmt(t.u*100,0)+' %, '+(t.c==='parecido'?'parecido a un día cualquiera':t.c==='mejor'?'<span class="up">mejor que un día cualquiera</span>':'<span class="dn">peor que un día cualquiera</span>')+')'}).join(' · ')+'.'}
+ else $('cbr').innerHTML='';
+ $('cbn').innerHTML='Bitcoin cuenta desde 2015 y la liquidez de la Fed desde 2020. «—» = menos de 20 días de muestra. Los días seguidos se solapan, así que hay menos casos independientes de los que parece: tómalo como orientación, no como promesa. Rentabilidades pasadas no garantizan rentabilidades futuras.';
 }
 
 function gauge(v){
