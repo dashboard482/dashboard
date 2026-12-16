@@ -486,6 +486,14 @@ function rrTxt(x){
   if(rec>0.4)return 'Ruptura ya recorrida ('+Math.round(Math.min(rec,9.99)*100)+' % del camino al objetivo): entrar ahora no compensa. Con entrada en '+fmt(r.e)+' el stop quedaría en '+fmt(r.s)+' ('+pc(r.s/r.e-1)+') y el R:R sería 1:'+f1(r.r)+'.';
   return (x.estado==='broken'?'Entrada (precio actual) ':'Si rompe en ')+fmt(r.e)+' · Stop '+fmt(r.s)+' ('+pc(r.s/r.e-1)+') · Objetivo '+fmt(r.t)+' ('+pc(r.t/r.e-1)+') · <b>R:R 1:'+f1(r.r)+'</b>'+(r.r<1?' ⚠ arriesgas más de lo que ganarías':'');
 }
+
+// ---- fiabilidad en directo (historial público de aciertos) ----
+var VIVO=null;
+function vivoStats(A){var G={};(A.f||[]).forEach(function(r){if(!r.res)return;var ex=(r.res==='hf'||r.res==='h1')?r.o:r.res==='s'?r.st:r.u,sg=r.d==='alcista'?1:-1,R=Math.min(5,sg*(ex-r.en)/Math.abs(r.en-r.st)),k=r.k+'|'+r.tf+'|'+r.d,g=G[k]||(G[k]={n:0,ok:0,R:0});g.n++;if(r.res==='hf'||r.res==='h1')g.ok++;g.R+=R});return G}
+function vivo1(k,tf,d){if(!VIVO)return null;var g=VIVO[k+'|'+tf+'|'+d];if(!g||g.n<15)return null;var p=g.ok/g.n,rm=g.R/g.n;return{n:g.n,p:p,rm:rm,t:(p<.4&&rm<-.2)?'malo':(p>=.6&&rm>0)?'bueno':'medio'}}
+function vivoTxt(v){if(!v)return '';var s=Math.round(v.p*100)+' % de aciertos en '+v.n+' casos ('+(v.rm>=0?'+':'−')+Math.abs(v.rm).toFixed(2).replace('.',',')+' R de media)';
+ return v.t==='malo'?'⚠️ <b>Poco fiable en directo</b>: '+s:v.t==='bueno'?'✅ <b>Fiable en directo</b>: '+s:'📒 En directo: '+s}
+function vivoX(x){var dd=x.estado==='broken'&&x.brkDir?(x.brkDir==='alza'?'alcista':'bajista'):FDIR[x.k];return vivo1(x.k,ST.tf,dd)}
 function fiaTxt(x){
   var f=fia(x);if(!f)return '';
   return '📊 Histórico ('+f.n+' rupturas · '+f.de+f.ref+'): '+f.p1+' % llegó al 1.º objetivo, '+f.pf+' % al completo y '+f.ps+' % tocó el stop antes.';
@@ -503,6 +511,7 @@ function estado(){
     if(x.obj!=null&&x.estado!=='invalid')extra=x.a===1?'Primer objetivo ya alcanzado · siguiente: '+fmt(x.obj)+' ('+pc(x.obj/P-1)+')':'Primer objetivo: '+fmt(x.obj)+' ('+pc(x.obj/P-1)+')'+(x.objF!=null?' · completo: '+fmt(x.objF)+' ('+pc(x.objF/P-1)+')':'');
     if(x.rr)extra+=(extra?'<br>':'')+rrTxt(x);
     var ft=fiaTxt(x);if(ft)extra+=(extra?'<br>':'')+ft;
+    var vt=vivoTxt(vivoX(x));if(vt)extra+=(extra?'<br>':'')+vt+' · <a href="aciertos.html" style="color:inherit">ver historial</a>';
     var ct=confTxt(x);if(ct)extra+=(extra?'<br>':'')+ct;
     if(PAT.length>1)extra+=(extra?'<br>':'')+'Hay '+(PAT.length-1)+' formaci'+(PAT.length>2?'ones':'ón')+' más: toca su nombre sobre el gráfico (o en la tabla) para verla; ahora ves la n.º '+(SEL+1)+' de '+PAT.length+'.';
   }
@@ -587,7 +596,7 @@ function dibuja(){
   c.textAlign='left';
   $('rg').textContent=Math.round(pw/cw)+(CUR==='1'?' velas 1H':CUR==='h'?' velas 4H':CUR==='d'?' días':' semanas');
 }
-function fiaMini(x){var f=fia(x);return f?'<br><small style="color:var(--dim)">📊 '+f.p1+' % llega al 1.º obj. · n='+f.n+'</small>':''}
+function fiaMini(x){var v=vivoX(x),f=fia(x);return (v?'<br><small style="color:'+(v.t==='malo'?'#f7a600':'var(--dim)')+'">'+(v.t==='malo'?'⚠️ poco fiable en directo':v.t==='bueno'?'✅ fiable en directo':'📒 en directo')+' · '+Math.round(v.p*100)+' % (n='+v.n+')</small>':'')+(f?'<br><small style="color:var(--dim)">📊 '+f.p1+' % llega al 1.º obj. · n='+f.n+'</small>':'')}
 function tabla(){try{chips()}catch(e){}
  
   var tb=$('tb');if(!PAT.length){tb.innerHTML='<tr><td colspan="5" style="color:var(--dim)">Sin formaciones claras.</td></tr>';return}
@@ -667,6 +676,7 @@ $('zr').onclick=function(){resetView();dibuja()};
 })();
 var WEB='https://dashboard482.github.io/dashboard/formaciones.html';
 function abrir(u){try{if(window.Telegram&&Telegram.WebApp&&Telegram.WebApp.openLink)return Telegram.WebApp.openLink(u)}catch(e){}window.open(u,'_blank')}
+try{fetch('aciertos.json').then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(a){VIVO=vivoStats(a);estado();tabla()}).catch(function(){})}catch(e){}
 try{fetch('fiabilidad.json').then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(j){FIA=j;estado();tabla()}).catch(function(){})}catch(e){}
 $('shx').onclick=function(){abrir('https://twitter.com/intent/tweet?text='+encodeURIComponent('📐 Formaciones en los gráficos: dobles techos, hombro-cabeza-hombro, triángulos... detectados solos, con su objetivo\n🆓 Gratis, sin registrarte en nada: solo ganas de enseñar\nHub Financiero 👉 ')+'&url='+encodeURIComponent(WEB))};
 selector();tabs();actual();

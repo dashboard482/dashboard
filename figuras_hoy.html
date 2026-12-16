@@ -66,6 +66,7 @@ details.ex[open] summary::after{content:'▴'}
 <div class="ctl" style="margin-top:8px" id="fm"></div>
 <div class="ctl" style="margin-top:6px" id="fe"></div>
 <div class="ctl" style="margin-top:6px" id="fd"></div>
+<div class="ctl" style="margin-top:6px" id="fv"></div>
 <div class="sub" id="inf" style="margin-top:10px"></div>
 <div id="ls"></div>
 <div class="note">Detección automática y aproximada, recalculada cada pocas horas con las velas guardadas. Muchas figuras fallan o se rompen a medias. Gratis, sin registrarte. Informativo, no es consejo financiero.</div>
@@ -77,7 +78,14 @@ details.ex[open] summary::after{content:'▴'}
 var $=function(i){return document.getElementById(i)};
 var FN={dt:'Doble techo',ds:'Doble suelo',tt:'Triple techo',ts:'Triple suelo',hch:'Hombro-cabeza-hombro',hchi:'H-C-H invertido',tra:'Triángulo ascendente',trd:'Triángulo descendente',trs:'Triángulo simétrico',cua:'Cuña ascendente',cud:'Cuña descendente',cha:'Canal alcista',chd:'Canal bajista',rec:'Rectángulo',bda:'Bandera alcista',bdb:'Bandera bajista'};
 var TF={w:'Semanal',d:'Diario',h:'4H'};
-var F=[],T=0,S={tf:'*',e:'*',d:'*',q:''};
+var F=[],T=0,S={tf:'*',e:'*',d:'*',q:'',oc:'1'};
+// ---- fiabilidad en directo (historial público de aciertos) ----
+var VIVO=null;
+function vivoStats(A){var G={};(A.f||[]).forEach(function(r){if(!r.res)return;var ex=(r.res==='hf'||r.res==='h1')?r.o:r.res==='s'?r.st:r.u,sg=r.d==='alcista'?1:-1,R=Math.min(5,sg*(ex-r.en)/Math.abs(r.en-r.st)),k=r.k+'|'+r.tf+'|'+r.d,g=G[k]||(G[k]={n:0,ok:0,R:0});g.n++;if(r.res==='hf'||r.res==='h1')g.ok++;g.R+=R});return G}
+function vivo1(k,tf,d){if(!VIVO)return null;var g=VIVO[k+'|'+tf+'|'+d];if(!g||g.n<15)return null;var p=g.ok/g.n,rm=g.R/g.n;return{n:g.n,p:p,rm:rm,t:(p<.4&&rm<-.2)?'malo':(p>=.6&&rm>0)?'bueno':'medio'}}
+function vivoTxt(v){if(!v)return '';var s=Math.round(v.p*100)+' % de aciertos en '+v.n+' casos ('+(v.rm>=0?'+':'−')+Math.abs(v.rm).toFixed(2).replace('.',',')+' R de media)';
+ return v.t==='malo'?'⚠️ <b>Poco fiable en directo</b>: '+s:v.t==='bueno'?'✅ <b>Fiable en directo</b>: '+s:'📒 En directo: '+s}
+
 function fmt(p){if(p==null)return '—';if(p>=1000)return p.toLocaleString('es-ES',{maximumFractionDigits:0});if(p>=10)return p.toLocaleString('es-ES',{maximumFractionDigits:2});if(p>=1)return p.toLocaleString('es-ES',{maximumFractionDigits:3});return p.toLocaleString('es-ES',{maximumFractionDigits:5})}
 function pc(x){return(x>=0?'+':'−')+Math.abs(x*100).toLocaleString('es-ES',{maximumFractionDigits:1})+' %'}
 function chips(id,arr,key){
@@ -88,18 +96,22 @@ function pinta(){
   chips('fm',[['*','Todos'],['w','Semanal'],['d','Diario'],['h','4H']],'tf');
   chips('fe',[['*','Todas'],['broken','Rotas'],['forming','En formación']],'e');
   chips('fd',[['*','Cualquier sentido'],['alcista','Alcistas'],['bajista','Bajistas'],['neutra','Neutras']],'d');
+  chips('fv',[['1','Ocultar las poco fiables'],['0','Mostrar todas']],'oc');
   var q=S.q.toLowerCase();
-  var pri=function(x){return x.e==='broken'?(x.hace<=5?0:2):1};
-  var r=F.filter(function(x){return(S.tf==='*'||x.tf===S.tf)&&(S.e==='*'||x.e===S.e)&&(S.d==='*'||x.d===S.d)&&(!q||x.n.toLowerCase().indexOf(q)>=0||x.s.toLowerCase().indexOf(q)>=0)}).sort(function(a,b){return pri(a)-pri(b)||(pri(a)===0?a.hace-b.hace:0)||b.q-a.q});
-  $('inf').textContent=r.length+' formaciones'+(T?' · actualizado '+new Date(T*1000).toLocaleString('es-ES',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'');
+  var malo=function(x){var v=vivo1(x.k,x.tf,x.d);return v&&v.t==='malo'?1:0};
+  var pri=function(x){return malo(x)*.5+(x.e==='broken'?(x.hace<=5?0:2):1)};
+  var ocultas=0;
+  var r=F.filter(function(x){return(S.tf==='*'||x.tf===S.tf)&&(S.e==='*'||x.e===S.e)&&(S.d==='*'||x.d===S.d)&&(!q||x.n.toLowerCase().indexOf(q)>=0||x.s.toLowerCase().indexOf(q)>=0)&&(S.oc!=='1'||!malo(x)||(ocultas++,false))}).sort(function(a,b){return pri(a)-pri(b)||(pri(a)===0?a.hace-b.hace:0)||b.q-a.q});
+  $('inf').innerHTML=r.length+' formaciones'+(T?' · actualizado '+new Date(T*1000).toLocaleString('es-ES',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'')+(ocultas?' · '+ocultas+' ocultas por poco fiables según el <a href="aciertos.html" style="color:inherit">historial en directo</a>':'');
   $('ls').innerHTML=r.slice(0,120).map(function(x){
     var cl=x.d==='alcista'?'up':x.d==='bajista'?'dn':'ne',ic=x.d==='alcista'?'▲':x.d==='bajista'?'▼':'◆';
     var est=x.e==='broken'?'ruptura '+(x.d==='alcista'?'al alza':'a la baja')+(x.hace>0?' hace '+x.hace+' vela'+(x.hace>1?'s':''):' en la última vela'):'en formación'+(x.nv!=null?' · cuello '+fmt(x.nv):'');
     var ob=x.a===2?'Objetivos ya alcanzados':x.o!=null?(x.a===1?'1.º objetivo alcanzado · siguiente '+fmt(x.o)+' ('+pc(x.o/x.p-1)+')':'Primer objetivo '+fmt(x.o)+' ('+pc(x.o/x.p-1)+')'+(x.of!=null?' · completo '+fmt(x.of):'')):'';//'Primer objetivo '+fmt(x.o)+' ('+pc(x.o/x.p-1)+')'+(x.of!=null?' · completo '+fmt(x.of):''):'';
-    return '<a class="it2" href="formaciones.html?s='+encodeURIComponent(x.s)+'&tf='+x.tf+'&from=figuras_hoy"><div class="r1"><span><b>'+x.n+'</b> · '+TF[x.tf]+'</span><span class="'+cl+'"><b>'+ic+' '+x.d+'</b></span></div><div style="margin-top:3px">'+FN[x.k]+' · '+est+'</div><small>Calidad '+x.q+(ob?' · '+ob:'')+'</small><div style="margin-top:6px;font-size:12px;font-weight:700;color:var(--ac)">👆 Pulsa para abrir el gráfico ›</div></a>';
+    return '<a class="it2" href="formaciones.html?s='+encodeURIComponent(x.s)+'&tf='+x.tf+'&from=figuras_hoy"><div class="r1"><span><b>'+x.n+'</b> · '+TF[x.tf]+'</span><span class="'+cl+'"><b>'+ic+' '+x.d+'</b></span></div><div style="margin-top:3px">'+FN[x.k]+' · '+est+'</div>'+(function(){var v=vivo1(x.k,x.tf,x.d);return v?'<div style="margin-top:3px;font-size:12px'+(v.t==='malo'?';color:#f7a600':'')+'">'+vivoTxt(v)+'</div>':''})()+'<small>Calidad '+x.q+(ob?' · '+ob:'')+'</small><div style="margin-top:6px;font-size:12px;font-weight:700;color:var(--ac)">👆 Pulsa para abrir el gráfico ›</div></a>';
   }).join('')||'<div class="it2" style="color:var(--dim)">Nada con esos filtros.</div>';
 }
 $('q').oninput=function(){S.q=this.value.trim();pinta()};
+fetch('aciertos.json?'+Date.now()).then(function(r){return r.json()}).then(function(a){VIVO=vivoStats(a);pinta()}).catch(function(){});
 fetch('formaciones.json?'+Date.now()).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(j){F=j.f||[];T=j.t||0;pinta()}).catch(function(){pinta();$('inf').textContent='Aún no hay datos: el escáner se ejecuta cada pocas horas. Si acabas de subirlo, lánzalo a mano desde Actions.'});
 var WEB='https://dashboard482.github.io/dashboard/figuras_hoy.html';
 function abrir(u){try{if(window.Telegram&&Telegram.WebApp&&Telegram.WebApp.openLink)return Telegram.WebApp.openLink(u)}catch(e){}window.open(u,'_blank')}
