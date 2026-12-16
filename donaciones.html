@@ -36,7 +36,8 @@ p{color:var(--muted);font-size:14px;line-height:1.5;margin:0 0 24px}
   <div id="msg" class="msg"></div>
 
   <a id="abrir" href="https://t.me/anafra_bot/hubfinanciero" class="btn-tg">📱 Abrir Hub en Telegram</a>
-  <a href="index.html" class="back">← Volver al Panel Principal</a>
+  <a href="index.html" class="back">← Hub</a>
+  <a href="#" id="shareX" class="back" style="margin-left:18px">𝕏 Compartir en X</a>
   <p class="nota">Las donaciones son voluntarias, no son reembolsables y no dan derecho a ningún servicio ni garantía. Los nombres de los niveles son simbólicos. Nada de lo publicado es asesoramiento financiero.</p>
 </div>
 
@@ -79,6 +80,9 @@ window.addEventListener('load',function(){
   if(tg&&tg.initData)$('abrir').style.display='none';
 });
 })();
+</script>
+<script>
+document.getElementById('shareX').onclick=function(e){e.preventDefault();var u='https://twitter.com/intent/tweet?text='+encodeURIComponent('Hub Financiero: mercados, cripto y herramientas gratis, sin registrarse y solo con ánimo de formación. Si te sirve, puedes apoyar el proyecto 👇')+'&url='+encodeURIComponent('https://dashboard482.github.io/dashboard/donaciones.html');try{if(window.Telegram&&Telegram.WebApp&&Telegram.WebApp.openLink)return Telegram.WebApp.openLink(u)}catch(x){}window.open(u,'_blank')};
 </script>
 </body>
 </html>
