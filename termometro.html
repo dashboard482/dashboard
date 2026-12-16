@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0d1117">
+<title>Termómetro de mercado · Hub Financiero</title>
+<meta name="description" content="Indicador 0–100 de apetito por el riesgo: VIX, tendencia del S&P 500, dólar, tipos, cobre/oro, small caps, tecnología, Bitcoin y liquidez de la Fed. Gratis, sin registrarse.">
+<meta property="og:title" content="Termómetro de mercado · Hub Financiero">
+<meta property="og:description" content="¿Modo riesgo o modo refugio? 9 factores en un indicador 0–100, con su historial y qué pasó después.">
+<meta property="og:image" content="https://dashboard482.github.io/dashboard/resumen.png">
+<style>
+:root{--bg:#0d1117;--pn:#131722;--p2:#1a1e29;--bd:#2a2e39;--ink:#d1d4dc;--st:#f0f3fa;--dim:#787b86;--ac:#2962ff;--up:#00c853;--dn:#ff3d3d;--z0:#d32f2f;--z1:#f57c00;--z2:#9e9e9e;--z3:#43a047;--z4:#00b0ff;color-scheme:dark}
+@media(prefers-color-scheme:light){:root{--bg:#f3f5f9;--pn:#fff;--p2:#eef1f7;--bd:#dde1ea;--ink:#363a45;--st:#0e1117;--dim:#6b6f7c;--up:#0a9d3a;--dn:#e02b2b;color-scheme:light}}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;-webkit-font-smoothing:antialiased}
+.wrap{max-width:820px;margin:0 auto;padding:calc(12px + env(safe-area-inset-top,0px) + var(--tgtop,0px)) 12px calc(28px + env(safe-area-inset-bottom,0px))}
+header{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.btn{font:inherit;cursor:pointer;border:1px solid var(--bd);background:var(--p2);color:var(--st);border-radius:8px;padding:7px 12px;font-size:13px;font-weight:600;text-decoration:none;display:inline-flex;align-items:center}
+.btn.x{background:#000;color:#fff;border-color:#333}
+h1{font-size:18px;margin:14px 0 4px;color:var(--st)}
+h2{font-size:14px;margin:0 0 8px;color:var(--st)}
+.sub{font-size:12.5px;color:var(--dim);line-height:1.5}
+.card{margin-top:12px;background:var(--pn);border:1px solid var(--bd);border-radius:12px;padding:14px}
+.hero{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.gauge{flex:0 0 220px;max-width:100%}
+.gauge svg{width:100%;height:auto;display:block}
+.hv{flex:1;min-width:200px}
+.zn{font-size:22px;font-weight:800;letter-spacing:-.01em}
+.num{font-variant-numeric:tabular-nums}
+.kp{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+.kp div{background:var(--p2);border-radius:8px;padding:8px}
+.kp b{display:block;font-size:16px;color:var(--st);font-variant-numeric:tabular-nums}
+.kp small{font-size:11px;color:var(--dim)}
+.f{padding:9px 0;border-top:1px solid var(--bd)}
+.f:first-child{border-top:none}
+.fh{display:flex;justify-content:space-between;gap:8px;font-size:13.5px;color:var(--st)}
+.fh span:last-child{font-weight:700;font-variant-numeric:tabular-nums}
+.fd{font-size:12px;color:var(--dim);margin-top:2px;line-height:1.4}
+.fb{position:relative;height:8px;border-radius:4px;margin-top:6px;background:linear-gradient(90deg,var(--z0),var(--z1),var(--z2),var(--z3),var(--z4));opacity:.9}
+.fb i{position:absolute;top:-3px;width:4px;height:14px;margin-left:-2px;border-radius:2px;background:var(--st);box-shadow:0 0 0 2px var(--pn)}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
+.chip{font:inherit;font-size:12.5px;font-weight:600;border:1px solid var(--bd);background:var(--p2);color:var(--ink);border-radius:16px;padding:5px 12px;cursor:pointer}
+.chip.on{background:var(--ac);border-color:var(--ac);color:#fff}
+canvas{display:block;width:100%;height:300px;touch-action:pan-y}
+.leg{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;color:var(--dim);margin:6px 0}
+.leg i{display:inline-block;width:14px;height:3px;border-radius:2px;vertical-align:middle;margin-right:5px}
+table{width:100%;border-collapse:collapse;font-size:12.5px}
+th{font-size:11px;color:var(--dim);text-transform:uppercase;letter-spacing:.03em;text-align:right;font-weight:600;padding:4px}
+th:first-child,td:first-child{text-align:left;white-space:normal}
+td{white-space:nowrap;padding:8px 4px;border-top:1px solid var(--bd);text-align:right;font-variant-numeric:tabular-nums}
+tr.now td{background:var(--p2)}
+.up{color:var(--up)}.dn{color:var(--dn)}.dim{color:var(--dim)}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;vertical-align:middle}
+details summary{cursor:pointer;font-weight:600;color:var(--st);font-size:13.5px}
+details p,details li{font-size:13px;line-height:1.55}
+.tip{position:absolute;pointer-events:none;background:var(--pn);border:1px solid var(--bd);border-radius:8px;padding:6px 8px;font-size:12px;color:var(--st);display:none;white-space:nowrap;box-shadow:0 4px 14px rgba(0,0,0,.25)}
+.nota{font-size:11.5px;color:var(--dim);line-height:1.5;margin-top:14px}
+@media(max-width:520px){.gauge{flex-basis:100%}.gauge svg{max-width:260px;margin:0 auto}.kp b{font-size:15px}}
+</style></head><body>
+<div class="wrap">
+<header><a class="btn" href="index.html">← Hub</a><button class="btn x" id="shx" type="button">𝕏 Compartir</button></header>
+<h1>🌡️ Termómetro de mercado</h1>
+<div class="sub">¿El mercado está en <b>modo riesgo</b> (compra acciones, cripto, cobre) o en <b>modo refugio</b> (busca dólar, bonos, oro)? Nueve factores que vigilan las mesas profesionales, resumidos en un solo número de 0 a 100.</div>
+
+<div class="card" id="hero"><div class="sub">Cargando datos…</div></div>
+
+<div class="card" id="cf" style="display:none"><h2>🧩 Qué lo mueve hoy</h2>
+<div class="sub" style="margin-bottom:6px">Cada factor se compara con sus 3 últimos años: 0 = lo más defensivo de ese periodo, 100 = lo más arriesgado. Ordenados de más a menos riesgo.</div>
+<div id="fs"></div></div>
+
+<div class="card" id="ch" style="display:none"><h2>📈 Historial</h2>
+<div class="chips" id="rg"></div>
+<div class="leg"><span><i style="background:var(--st)"></i>Termómetro (0–100)</span><span><i style="background:var(--ac)"></i>S&amp;P 500 (escala log.)</span></div>
+<div style="position:relative"><canvas id="cv"></canvas><div class="tip" id="tip"></div></div>
+<div class="sub" style="margin-top:6px">Fondo de color = zona del termómetro. Toca o pasa el dedo por el gráfico para ver cada día.</div></div>
+
+<div class="card" id="cb" style="display:none"><h2>🧪 ¿Qué pasó después? (1 mes)</h2>
+<div class="sub" id="cbs" style="margin-bottom:8px"></div>
+<table><thead><tr><th>Zona</th><th>Días</th><th>S&amp;P 500<br>media</th><th>S&amp;P 500<br>% sube</th><th>Bitcoin<br>media</th><th>Bitcoin<br>% sube</th></tr></thead><tbody id="tb"></tbody></table>
+<div class="sub" style="margin-top:8px" id="cbn"></div></div>
+
+<div class="card"><details><summary>❓ Cómo se calcula y cómo leerlo</summary>
+<p>Para cada factor se mide su valor de hoy y se compara con los <b>últimos 3 años</b> (756 sesiones): si hoy es el valor más arriesgado de ese periodo saca 100, si es el más defensivo saca 0 (percentil). El termómetro es la <b>media de los factores</b> disponibles ese día.</p>
+<ul>
+<li><b>Miedo (VIX):</b> volatilidad esperada del S&amp;P 500. VIX alto = miedo → resta.</li>
+<li><b>Tendencia del S&amp;P 500:</b> distancia a su media de 200 sesiones.</li>
+<li><b>Pequeñas vs grandes:</b> Russell 2000 frente al S&amp;P 500 en 3 meses. Cuando las pequeñas lideran, hay apetito por el riesgo.</li>
+<li><b>Tecnología vs total:</b> Nasdaq frente al S&amp;P 500 en 3 meses.</li>
+<li><b>Cobre vs oro:</b> el cobre es crecimiento, el oro es refugio. Si el cobre gana, suma.</li>
+<li><b>Dólar (DXY):</b> un dólar que sube con fuerza suele drenar liquidez global → resta.</li>
+<li><b>Tipos a 10 años:</b> una subida rápida de la rentabilidad del bono endurece las condiciones financieras → resta.</li>
+<li><b>Bitcoin:</b> distancia a su media de 200 días. Es el termómetro del apetito especulativo (desde 2015).</li>
+<li><b>Liquidez neta de la Fed:</b> balance de la Fed − cuenta del Tesoro − repos inversos, cambio en 3 meses (desde 2020).</li>
+</ul>
+<p><b>Zonas:</b> 0–20 refugio extremo · 20–40 refugio · 40–60 neutral · 60–80 riesgo · 80–100 euforia.</p>
+<p><b>Cómo usarlo:</b> no es una señal de compra o venta. Sirve para saber <b>en qué clima</b> opera el mercado. Históricamente, los extremos de refugio han coincidido muchas veces con buenos momentos para comprar a medio plazo, y la euforia, con más riesgo de corrección. La tabla «¿Qué pasó después?» lo mide con datos reales; los días se solapan, así que tómalo como orientación, no como estadística exacta.</p>
+<p><b>Datos:</b> cierres diarios (Yahoo Finance y FRED), actualizados automáticamente cada día de mercado tras el cierre de Wall Street.</p>
+</details></div>
+
+<div class="nota">Herramienta gratuita, sin registro y solo con ánimo de formación. No es asesoramiento financiero. Rentabilidades pasadas no garantizan rentabilidades futuras.</div>
+</div>
+<script src="telegram.js" defer></script>
+<script>
+(function(){
+'use strict';
+var $=function(i){return document.getElementById(i)};
+var WEB='https://dashboard482.github.io/dashboard/termometro.html';
+var VENT=756,H=63;
+var ZONAS=[
+ {n:'Refugio extremo',c:'--z0',e:'🥶',d:'Miedo generalizado: el dinero huye a dólar, bonos y oro.'},
+ {n:'Refugio',c:'--z1',e:'🛡️',d:'Ambiente defensivo: se vende riesgo y se busca protección.'},
+ {n:'Neutral',c:'--z2',e:'⚖️',d:'Sin dirección clara: los factores de riesgo y refugio se compensan.'},
+ {n:'Riesgo',c:'--z3',e:'🚀',d:'El mercado compra riesgo: acciones, cripto y cobre por delante.'},
+ {n:'Euforia',c:'--z4',e:'🔥',d:'Apetito por el riesgo en máximos: buen clima, pero más frágil ante sorpresas.'}];
+function zona(v){return ZONAS[Math.max(0,Math.min(4,Math.floor(v/20)))]}
+function col(n){return getComputedStyle(document.documentElement).getPropertyValue(n).trim()}
+function fmt(x,d){return x==null||isNaN(x)?'—':x.toLocaleString('es-ES',{minimumFractionDigits:d,maximumFractionDigits:d})}
+function pct(x,d){return x==null||isNaN(x)?'—':(x>=0?'+':'−')+fmt(Math.abs(x*100),d==null?1:d)+' %'}
+function fecha(day){var d=new Date(day*864e5);return d.toLocaleDateString('es-ES',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'})}
+function J(u){return fetch(u,{cache:'no-cache'}).then(function(r){if(!r.ok)throw new Error(u);return r.json()})}
+function abrir(u){try{if(window.Telegram&&Telegram.WebApp&&Telegram.WebApp.openLink)return Telegram.WebApp.openLink(u)}catch(e){}window.open(u,'_blank')}
+
+// serie {t:[seg],c:[]} -> mapa por día
+function porDia(t,c,ms){var m={};for(var i=0;i<t.length;i++){var v=c[i];if(v==null||!(v>0||v<0))continue;m[Math.floor((ms?t[i]/1000:t[i])/86400)]=+v}return m}
+// alinea a los días maestros con arrastre del último valor (máx. 10 días de hueco)
+function alinea(m,dias,tol){tol=tol||10;var ks=Object.keys(m).map(Number).sort(function(a,b){return a-b}),out=new Array(dias.length),j=-1;
+ for(var i=0;i<dias.length;i++){while(j+1<ks.length&&ks[j+1]<=dias[i])j++;out[i]=(j>=0&&dias[i]-ks[j]<=tol)?m[ks[j]]:null}return out}
+function sma(a,n){var o=new Array(a.length).fill(null),s=0,c=0;for(var i=0;i<a.length;i++){if(a[i]==null){s=0;c=0;continue}s+=a[i];c++;if(c>n){s-=a[i-n];c=n}if(c===n)o[i]=s/n}return o}
+function rocRatio(a,b,n){return a.map(function(_,i){if(i<n)return null;var x=a[i],y=b[i],x0=a[i-n],y0=b[i-n];if(x==null||y==null||x0==null||y0==null)return null;return Math.log((x/y)/(x0/y0))})}
+function roc(a,n){return a.map(function(_,i){if(i<n||a[i]==null||a[i-n]==null)return null;return Math.log(a[i]/a[i-n])})}
+function dif(a,n){return a.map(function(_,i){if(i<n||a[i]==null||a[i-n]==null)return null;return a[i]-a[i-n]})}
+function dist(a,ma){return a.map(function(x,i){return x==null||ma[i]==null?null:x/ma[i]-1})}
+// percentil del valor de hoy dentro de su ventana (sin mirar al futuro)
+function percentil(raw,inv){var o=new Array(raw.length).fill(null);
+ for(var i=0;i<raw.length;i++){var v=raw[i];if(v==null)continue;var lo=0,eq=0,n=0;for(var k=Math.max(0,i-VENT+1);k<=i;k++){var w=raw[k];if(w==null)continue;n++;if(w<v)lo++;else if(w===v)eq++}
+  if(n<252)continue;var p=(lo+eq/2)/n*100;o[i]=inv?100-p:p}return o}
+
+Promise.all([
+ J('historico/spx.json'),J('historico/vix.json'),J('historico/rut.json'),J('historico/ixic.json'),
+ J('historico/cobre.json'),J('historico/oro.json'),J('historico/dxy.json'),J('historico/tnx.json'),
+ J('historico/btc.json'),
+ J('historico/fed_balance.json').catch(function(){return null}),J('historico/liquidez_extra.json').catch(function(){return null})
+]).then(function(r){
+ var spxM=porDia(r[0].t,r[0].c),dias=Object.keys(spxM).map(Number).sort(function(a,b){return a-b});
+ dias=dias.filter(function(d){return d>=Math.floor(Date.UTC(1996,0,1)/864e5)});
+ var S={};['spx','vix','rut','ixic','cobre','oro','dxy','tnx','btc'].forEach(function(k,i){S[k]=alinea(porDia(r[i].t,r[i].c),dias)});
+ // liquidez neta (millones $): WALCL − WTREGEN − RRP(miles de millones ×1000)
+ var LQ=null,LQd=null;
+ if(r[9]&&r[10]&&r[9].WALCL&&r[10].WTREGEN&&r[10].RRPONTSYD){
+  var f=function(arr,mul){var t=[],c=[];arr.forEach(function(p){t.push(p[0]);c.push(p[1]*(mul||1))});return alinea(porDia(t,c,true),dias,45)};
+  var wa=f(r[9].WALCL),tg=f(r[10].WTREGEN),rr=f(r[10].RRPONTSYD,1000);
+  var ult=function(arr){return Math.floor(arr[arr.length-1][0]/864e5)};var LQd=Math.min(ult(r[9].WALCL),ult(r[10].WTREGEN),ult(r[10].RRPONTSYD));
+  LQ=dias.map(function(_,i){return wa[i]!=null&&tg[i]!=null&&rr[i]!=null?wa[i]-tg[i]-rr[i]:null});
+ }
+ var F=[
+  {k:'vix',n:'Miedo (VIX)',raw:S.vix,inv:true,v:function(i){return 'VIX en '+fmt(S.vix[i],1)}},
+  {k:'tend',n:'Tendencia del S&P 500',raw:dist(S.spx,sma(S.spx,200)),v:function(i){return pct(this.raw[i])+' sobre su media de 200 sesiones'}},
+  {k:'small',n:'Pequeñas vs grandes',raw:rocRatio(S.rut,S.spx,H),v:function(i){return 'Russell 2000 '+pct(Math.exp(this.raw[i])-1)+' frente al S&P 500 en 3 meses'}},
+  {k:'tech',n:'Tecnología vs total',raw:rocRatio(S.ixic,S.spx,H),v:function(i){return 'Nasdaq '+pct(Math.exp(this.raw[i])-1)+' frente al S&P 500 en 3 meses'}},
+  {k:'cu',n:'Cobre vs oro',raw:rocRatio(S.cobre,S.oro,H),v:function(i){return 'Cobre '+pct(Math.exp(this.raw[i])-1)+' frente al oro en 3 meses'}},
+  {k:'usd',n:'Dólar (DXY)',raw:roc(S.dxy,H),inv:true,v:function(i){return 'DXY '+pct(Math.exp(this.raw[i])-1)+' en 3 meses (ahora '+fmt(S.dxy[i],1)+')'}},
+  {k:'tnx',n:'Tipos a 10 años',raw:dif(S.tnx,H),inv:true,v:function(i){var d=this.raw[i];return 'Bono 10A en '+fmt(S.tnx[i],2)+' % ('+(d>=0?'+':'−')+fmt(Math.abs(d*100),0)+' pb en 3 meses)'}},
+  {k:'btc',n:'Bitcoin',raw:dist(S.btc,sma(S.btc,200)),v:function(i){return pct(this.raw[i])+' sobre su media de 200 días'}},
+ ];
+ if(LQ){var lr=roc(LQ,H);F.push({k:'liq',n:'Liquidez neta de la Fed',raw:lr,v:function(i){return pct(Math.exp(this.raw[i])-1)+' en 3 meses ('+fmt(LQ[i]/1e6,2)+' billones $; dato del '+fecha(LQd)+')'}})}
+ F.forEach(function(x){x.p=percentil(x.raw,x.inv)});
+ var T=dias.map(function(_,i){var s=0,n=0;F.forEach(function(x){if(x.p[i]!=null){s+=x.p[i];n++}});return n>=5?s/n:null});
+ var i0=0;while(i0<T.length&&T[i0]==null)i0++;
+ render(dias,T,F,S,i0);
+}).catch(function(e){$('hero').innerHTML='<div class="sub">No se han podido cargar los datos. Vuelve a intentarlo en un rato.</div>';console.error(e)});
+
+var G={};
+function render(dias,T,F,S,i0){
+ var n=T.length-1;while(n>0&&T[n]==null)n--;
+ var v=T[n],z=zona(v),zi=ZONAS.indexOf(z);
+ function atras(k){var j=n-k;return j>=i0&&T[j]!=null?T[j]:null}
+ var w1=atras(5),m1=atras(21),y1=atras(252);
+ // máximo/mínimo 1 año
+ var mx=-1,mn=101;for(var j=Math.max(i0,n-251);j<=n;j++){if(T[j]==null)continue;if(T[j]>mx)mx=T[j];if(T[j]<mn)mn=T[j]}
+ // días seguidos en la zona
+ var dz=0;for(j=n;j>=i0&&T[j]!=null&&zona(T[j])===z;j--)dz++;
+ function delta(x){if(x==null)return '—';var d=v-x;return '<span class="'+(d>=0?'up':'dn')+'">'+(d>=0?'▲ +':'▼ −')+fmt(Math.abs(d),0)+'</span>'}
+ $('hero').innerHTML='<div class="hero"><div class="gauge">'+gauge(v)+'</div><div class="hv">'+
+  '<div class="zn" style="color:'+col(z.c)+'">'+z.e+' '+z.n+'</div>'+
+  '<div class="sub" style="margin-top:4px">'+z.d+'</div>'+
+  '<div class="sub" style="margin-top:6px">Lleva <b>'+dz+'</b> sesión'+(dz===1?'':'es')+' en esta zona · Datos al cierre del <b>'+fecha(dias[n])+'</b></div>'+
+  '</div></div><div class="kp"><div><small>Hace 1 semana</small><b>'+fmt(w1,0)+'</b>'+delta(w1)+'</div><div><small>Hace 1 mes</small><b>'+fmt(m1,0)+'</b>'+delta(m1)+'</div><div><small>Rango 1 año</small><b>'+fmt(mn,0)+'–'+fmt(mx,0)+'</b><small>mín–máx</small></div></div>';
+ // factores
+ var L=F.filter(function(x){return x.p[n]!=null}).sort(function(a,b){return b.p[n]-a.p[n]});
+ $('fs').innerHTML=L.map(function(x){var p=x.p[n],zz=zona(p);return '<div class="f"><div class="fh"><span><span class="dot" style="background:'+col(zz.c)+'"></span>'+x.n+'</span><span style="color:'+col(zz.c)+'">'+fmt(p,0)+'</span></div><div class="fd">'+x.v.call(x,n)+'</div><div class="fb"><i style="left:'+p+'%"></i></div></div>'}).join('');
+ $('cf').style.display='';
+ // tabla: rentabilidad a 1 mes por zona
+ var spx=S.spx,btc=S.btc,B=ZONAS.map(function(){return{n:0,s:0,u:0,bn:0,bs:0,bu:0}});
+ for(j=i0;j<=n-21;j++){if(T[j]==null)continue;var b=B[ZONAS.indexOf(zona(T[j]))];
+  if(spx[j]&&spx[j+21]){var rr=spx[j+21]/spx[j]-1;b.n++;b.s+=rr;if(rr>0)b.u++}
+  if(btc[j]&&btc[j+21]){var rb=btc[j+21]/btc[j]-1;b.bn++;b.bs+=rb;if(rb>0)b.bu++}}
+ var base={n:0,s:0,u:0};B.forEach(function(b){base.n+=b.n;base.s+=b.s;base.u+=b.u});
+ $('tb').innerHTML=B.map(function(b,k){var Z=ZONAS[k];return '<tr'+(k===zi?' class="now"':'')+'><td><span class="dot" style="background:'+col(Z.c)+'"></span>'+Z.n+(k===zi?' <b>← hoy</b>':'')+'</td><td>'+b.n.toLocaleString('es-ES')+'</td>'+
+  '<td class="'+(b.s>=0?'up':'dn')+'">'+(b.n?pct(b.s/b.n):'—')+'</td><td>'+(b.n?fmt(b.u/b.n*100,0)+' %':'—')+'</td>'+
+  '<td class="'+(b.bs>=0?'up':'dn')+'">'+(b.bn>=20?pct(b.bs/b.bn):'—')+'</td><td>'+(b.bn>=20?fmt(b.bu/b.bn*100,0)+' %':'—')+'</td></tr>'}).join('');
+ $('cbs').innerHTML='Rentabilidad media en las <b>21 sesiones siguientes</b> (≈1 mes) según la zona en la que estaba el termómetro. Desde '+fecha(dias[i0])+'.';
+ $('cbn').innerHTML='Referencia: cualquier día al azar, el S&amp;P 500 ganó de media '+pct(base.s/base.n)+' a 1 mes y subió el '+fmt(base.u/base.n*100,0)+' % de las veces. Bitcoin solo cuenta desde 2015. Los días se solapan: es orientativo.';
+ $('cb').style.display='';
+ // gráfico
+ G={dias:dias,T:T,spx:spx,i0:i0,n:n,rg:'5a'};
+ var R=[['1a','1 año'],['3a','3 años'],['5a','5 años'],['10a','10 años'],['todo','Todo']];
+ $('rg').innerHTML=R.map(function(x){return '<button class="chip'+(x[0]===G.rg?' on':'')+'" data-r="'+x[0]+'">'+x[1]+'</button>'}).join('');
+ $('rg').onclick=function(e){var r=e.target.getAttribute&&e.target.getAttribute('data-r');if(!r)return;G.rg=r;[].forEach.call($('rg').children,function(c){c.className='chip'+(c.getAttribute('data-r')===r?' on':'')});dibuja()};
+ $('ch').style.display='';dibuja();
+ window.addEventListener('resize',dibuja);
+ // compartir
+ $('shx').onclick=function(){var t='🌡️ Termómetro de mercado: '+fmt(v,0)+'/100 → '+z.e+' '+z.n+(m1!=null?' ('+(v-m1>=0?'+':'−')+fmt(Math.abs(v-m1),0)+' en un mes)':'')+
+  '\nVIX, tendencia del S&P 500, dólar, tipos, cobre/oro, Bitcoin y liquidez de la Fed en un solo número.\nGratis, sin registrarse y solo con ánimo de formación 👉 ';
+  abrir('https://twitter.com/intent/tweet?text='+encodeURIComponent(t)+'&url='+encodeURIComponent(WEB))};
+}
+
+function gauge(v){
+ var cx=110,cy=110,R=90,w=18,a0=Math.PI,cs=['--z0','--z1','--z2','--z3','--z4'],s='';
+ function pt(a,r){return [cx+r*Math.cos(a),cy-r*Math.sin(a)]}
+ for(var k=0;k<5;k++){var a1=a0-k*Math.PI/5-0.012,a2=a0-(k+1)*Math.PI/5+0.012,p1=pt(a1,R),p2=pt(a2,R);
+  s+='<path d="M'+p1[0].toFixed(1)+' '+p1[1].toFixed(1)+' A'+R+' '+R+' 0 0 1 '+p2[0].toFixed(1)+' '+p2[1].toFixed(1)+'" stroke="'+col(cs[k])+'" stroke-width="'+w+'" fill="none" stroke-linecap="butt" opacity="'+(zona(v)===ZONAS[k]?1:.35)+'"/>'}
+ var a=Math.PI*(1-v/100),pn=pt(a,R-22);
+ s+='<line x1="'+cx+'" y1="'+cy+'" x2="'+pn[0].toFixed(1)+'" y2="'+pn[1].toFixed(1)+'" stroke="'+col('--st')+'" stroke-width="4" stroke-linecap="round"/><circle cx="'+cx+'" cy="'+cy+'" r="7" fill="'+col('--st')+'"/>';
+ s+='<text x="'+cx+'" y="'+(cy+34)+'" text-anchor="middle" font-size="34" font-weight="800" fill="'+col('--st')+'" font-family="inherit">'+fmt(v,0)+'</text>';
+ s+='<text x="18" y="'+(cy+18)+'" font-size="11" fill="'+col('--dim')+'">0</text><text x="202" y="'+(cy+18)+'" font-size="11" text-anchor="end" fill="'+col('--dim')+'">100</text>';
+ return '<svg viewBox="0 0 220 150" role="img" aria-label="Termómetro '+fmt(v,0)+' de 100">'+s+'</svg>'}
+
+function dibuja(){
+ var cv=$('cv'),dpr=window.devicePixelRatio||1,W=cv.clientWidth,Hh=cv.clientHeight;if(!W)return;
+ cv.width=W*dpr;cv.height=Hh*dpr;var c=cv.getContext('2d');c.setTransform(dpr,0,0,dpr,0,0);c.clearRect(0,0,W,Hh);
+ var yrs={'1a':1,'3a':3,'5a':5,'10a':10}[G.rg],d=G.dias,a=G.i0,b=G.n;
+ if(yrs){var lim=d[b]-Math.round(yrs*365.25);while(a<b&&d[a]<lim)a++}
+ var L=34,Rr=44,Tp=8,Bt=22,pw=W-L-Rr,ph=Hh-Tp-Bt,N=b-a;
+ function X(i){return L+(i-a)/N*pw}function Y(v){return Tp+(1-v/100)*ph}
+ // spx log
+ var lo=1e99,hi=-1e99;for(var i=a;i<=b;i++){var p=G.spx[i];if(p){var lp=Math.log(p);if(lp<lo)lo=lp;if(lp>hi)hi=lp}}
+ var pad=(hi-lo)*.06||.01;lo-=pad;hi+=pad;function Y2(p){return Tp+(1-(Math.log(p)-lo)/(hi-lo))*ph}
+ // fondo por zonas (bandas verticales)
+ var cs=['--z0','--z1','--z2','--z3','--z4'].map(col),x0=X(a),zp=null;
+ c.globalAlpha=.16;
+ for(i=a;i<=b+1;i++){var zz=i<=b&&G.T[i]!=null?ZONAS.indexOf(zona(G.T[i])):-1;if(zz!==zp){if(zp!=null&&zp>=0){c.fillStyle=cs[zp];c.fillRect(x0,Tp,X(Math.min(i,b))-x0+1,ph)}x0=X(Math.min(i,b));zp=zz}}
+ c.globalAlpha=1;
+ // rejilla
+ c.strokeStyle=col('--bd');c.lineWidth=1;c.fillStyle=col('--dim');c.font='10px -apple-system,Segoe UI,Roboto,sans-serif';c.textAlign='right';c.textBaseline='middle';
+ [0,20,40,60,80,100].forEach(function(v){var y=Math.round(Y(v))+.5;c.beginPath();c.moveTo(L,y);c.lineTo(L+pw,y);c.stroke();c.fillText(v,L-5,y)});
+ // eje temporal
+ c.textAlign='center';c.textBaseline='top';var lastX=-99;
+ for(i=a;i<=b;i++){var dt=new Date(d[i]*864e5),yy=dt.getUTCFullYear(),prev=i>a?new Date(d[i-1]*864e5).getUTCFullYear():null;
+  var label=null;if(N<400){var mo=dt.getUTCMonth(),pm=i>a?new Date(d[i-1]*864e5).getUTCMonth():null;if(pm!=null&&mo!==pm&&mo%3===0)label=dt.toLocaleDateString('es-ES',{month:'short',timeZone:'UTC'})+(mo===0?' '+yy:'')}
+  else if(prev!=null&&yy!==prev){var step=N>5000?5:N>2000?2:1;if(yy%step===0)label=String(yy)}
+  if(label){var x=X(i);if(x-lastX>34){c.fillText(label,x,Tp+ph+5);lastX=x}}}
+ // escala spx derecha
+ c.textAlign='left';c.textBaseline='middle';c.fillStyle=col('--ac');
+ for(var k=0;k<=3;k++){var lv=lo+(hi-lo)*k/3,pv=Math.exp(lv);c.fillText(pv>=1000?fmt(pv/1000,1)+'k':fmt(pv,0),L+pw+5,Tp+(1-k/3)*ph)}
+ // linea spx
+ c.strokeStyle=col('--ac');c.lineWidth=1.4;c.beginPath();var st=false;
+ for(i=a;i<=b;i++){p=G.spx[i];if(!p){st=false;continue}var xx=X(i),y2=Y2(p);if(!st){c.moveTo(xx,y2);st=true}else c.lineTo(xx,y2)}c.stroke();
+ // linea termometro
+ c.strokeStyle=col('--st');c.lineWidth=1.6;c.beginPath();st=false;
+ for(i=a;i<=b;i++){var v=G.T[i];if(v==null){st=false;continue}xx=X(i);var yv=Y(v);if(!st){c.moveTo(xx,yv);st=true}else c.lineTo(xx,yv)}c.stroke();
+ G.a=a;G.X=X;G.Y=Y;G.L=L;G.pw=pw;G.N=N;
+}
+(function(){var cv=$('cv'),tip=$('tip');
+ function mueve(e){if(!G.T)return;var r=cv.getBoundingClientRect(),cx=(e.touches?e.touches[0].clientX:e.clientX)-r.left;
+  var i=Math.round(G.a+(cx-G.L)/G.pw*G.N);if(i<G.a||i>G.n){tip.style.display='none';return}
+  var v=G.T[i];if(v==null){tip.style.display='none';return}var z=zona(v);
+  tip.innerHTML=fecha(G.dias[i])+'<br><b style="color:'+col(z.c)+'">'+fmt(v,0)+' · '+z.n+'</b>'+(G.spx[i]?'<br><span class="dim">S&amp;P 500 '+fmt(G.spx[i],0)+'</span>':'');
+  tip.style.display='block';var x=G.X(i),tw=tip.offsetWidth;tip.style.left=Math.max(0,Math.min(cv.clientWidth-tw,x-tw/2))+'px';tip.style.top='4px'}
+ cv.addEventListener('mousemove',mueve);cv.addEventListener('touchstart',mueve,{passive:true});cv.addEventListener('touchmove',mueve,{passive:true});
+ cv.addEventListener('mouseleave',function(){tip.style.display='none'});cv.addEventListener('touchend',function(){setTimeout(function(){tip.style.display='none'},1500)});
+})();
+})();
+</script>
+</body></html>
