@@ -65,7 +65,8 @@ function registraFormaciones(H_, snap, sha) {
     const key = x.s + '|' + x.tf + '|' + x.k + '|' + x.d;
     const lim = T - H[x.tf] * SEG[x.tf];
     if (H_.f.some(r => r.key === key && (r.res == null || r.t > lim))) continue;
-    const nv = niveles(x, T);
+    // si el escáner ya publicó el stop en el archivo se usa tal cual; en archivos antiguos se reconstruye con el mismo motor
+    const nv = (x.st != null && x.o != null && x.of != null) ? { o: x.o, of: x.of, st: x.st } : niveles(x, T);
     if (!nv) continue;
     const up = x.d === 'alcista', en = x.p;
     if (up ? !(nv.st < en && nv.o > en && nv.of > nv.o) : !(nv.st > en && nv.o < en && nv.of < nv.o)) continue;

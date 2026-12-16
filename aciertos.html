@@ -55,6 +55,18 @@ td{white-space:nowrap;padding:7px 4px;border-top:1px solid var(--bd);text-align:
 .mas{display:block;width:100%;margin-top:10px;justify-content:center}
 details summary{cursor:pointer;font-weight:600;color:var(--st);font-size:13.5px}
 details p,details li{font-size:13px;line-height:1.55}
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;align-items:flex-end;justify-content:center;z-index:50;padding:12px}
+.ov.on{display:flex}
+@media(min-width:600px){.ov{align-items:center}}
+.md{background:var(--pn);border:1px solid var(--bd);border-radius:14px;max-width:520px;width:100%;max-height:86vh;overflow:auto;padding:16px;padding-bottom:calc(16px + env(safe-area-inset-bottom,0px))}
+.md h3{margin:0 0 6px;font-size:15px;color:var(--st);display:flex;justify-content:space-between;gap:8px}
+.md h3 button{font:inherit;font-size:18px;background:none;border:0;color:var(--dim);cursor:pointer;line-height:1}
+.vr{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-top:1px solid var(--bd);font-size:13px}
+.vr span:first-child{color:var(--dim)}
+.vr span:last-child{color:var(--st);text-align:right;font-variant-numeric:tabular-nums}
+.ok{background:rgba(0,200,83,.12);color:var(--up);border-radius:10px;padding:10px;font-size:13px;line-height:1.5;margin:8px 0}
+.md a{color:#5b8cff}
+.md pre{white-space:pre-wrap;word-break:break-all;font-size:11px;background:var(--p2);border-radius:8px;padding:8px;color:var(--ink);margin:8px 0 0}
 .nota{font-size:11.5px;color:var(--dim);line-height:1.5;margin-top:14px}
 .aviso{font-size:12.5px;line-height:1.5;color:var(--md);margin-top:10px}
 </style></head><body>
@@ -90,11 +102,12 @@ details p,details li{font-size:13px;line-height:1.55}
 <li>⌛ <b>Caducada</b>: sin llegar a nada en 42 velas de 4H, 40 diarias o 26 semanales. Cuenta como no acierto.</li></ul>
 <p><b>Resultado en R:</b> cuánto se gana o se pierde en unidades de riesgo, cerrando en el 1.er objetivo (o en el stop, o al caducar). Un acierto del 40 % puede ser rentable si los aciertos valen más que 1 R. Cada señal cuenta como máximo <b>+5 R</b>, para que una con el stop casi pegado a la entrada no distorsione el total.</p>
 <p><b>Señales de mercado.</b> Se registra cada vez que la <a href="senales.html">nota de un activo</a> pasa a <b>Compra fuerte</b> o <b>Venta fuerte</b>. Se mide el precio de cierre 5 y 21 sesiones después. Acierto = el precio fue en la dirección de la señal (subió tras una compra, bajó tras una venta).</p>
-<p><b>Verificación:</b> el enlace 🔗 abre el archivo exacto de esa fecha en GitHub (formaciones.json o senales.json). Ahí se ve la señal tal y como se publicó, antes de saber el resultado.</p>
+<p><b>Verificación:</b> el enlace 🔗 descarga de GitHub el archivo exacto de esa fecha (formaciones.json o senales.json), busca la señal y la enseña tal y como se publicó, antes de saber el resultado, con la fecha y hora de esa versión.</p>
 <p><b>Desde cuándo:</b> el registro empieza con la primera versión guardada de cada archivo (formaciones desde el 30 nov 2026, señales desde el 19 nov 2026) y se actualiza solo cada 2 horas.</p>
 </details></div>
 <div class="nota">Herramienta gratuita, sin registro y solo con ánimo de formación. No es asesoramiento financiero. Resultados pasados no garantizan resultados futuros. Las comisiones y deslizamientos no están incluidos.</div>
 </div>
+<div class="ov" id="ov"><div class="md" id="md"></div></div>
 <script src="telegram.js" defer></script>
 <script>
 (function(){
@@ -177,7 +190,7 @@ function listaF(){
   return '<div class="it"><div class="ih"><b>'+esc(r.n)+' <span class="dim" style="font-weight:400;font-size:12px">'+esc(r.s)+'</span></b>'+res+'</div>'+
    '<div class="im">'+(r.d==='alcista'?'▲ ':'▼ ')+(FN[r.k]||r.k)+' · '+TF[r.tf]+' · calidad '+r.q+' · '+fecha(r.t,1)+'</div>'+
    '<div class="im">Entrada '+fmt(r.en)+' → 1.er obj. '+fmt(r.o)+' · completo '+fmt(r.of)+' · stop '+fmt(r.st)+(r.res?'':' · ahora '+fmt(r.u))+'</div>'+
-   '<div class="im">'+b+' · <a href="'+REPO+r.sha+'/formaciones.json" target="_blank" rel="noopener">🔗 prueba</a></div></div>'}).join('');
+   '<div class="im">'+b+' · <a href="#" class="pv" data-f="'+A.f.indexOf(r)+'">🔗 prueba</a></div></div>'}).join('');
  if(L.length>ST.fn)h+='<button class="btn mas" id="fm" type="button">Ver más ('+(L.length-ST.fn)+')</button>';
  $('fli').innerHTML=h||'<div class="sub">No hay señales con este filtro.</div>';
  var m=$('fm');if(m)m.onclick=function(){ST.fn+=40;listaF()};
@@ -231,11 +244,49 @@ function listaS(){
   return '<div class="it"><div class="ih"><b>'+esc(r.n)+' <span class="dim" style="font-weight:400;font-size:12px">'+esc(r.s)+'</span></b><span class="r">'+(r.lab==='Compra fuerte'?'🟢 Compra fuerte':'🔴 Venta fuerte')+'</span></div>'+
    '<div class="im">'+fecha(r.t,1)+' · antes: '+esc(r.de)+' · nota '+(r.sc!=null?r.sc:'—')+' · precio '+fmt(r.en)+'</div>'+
    '<div class="im">A 5 sesiones: <span class="'+cls(r.r5!=null?g*r.r5:0)+'">'+(r.r5!=null?pct(r.r5):'pendiente')+'</span> · a 21: <span class="'+cls(r.r21!=null?g*r.r21:0)+'">'+(r.r21!=null?pct(r.r21):'pendiente')+'</span> · ahora: '+pct(r.u/r.en-1)+'</div>'+
-   '<div class="im">'+bd+' · <a href="'+REPO+r.sha+'/senales.json" target="_blank" rel="noopener">🔗 prueba</a></div></div>'}).join('');
+   '<div class="im">'+bd+' · <a href="#" class="pv" data-s="'+A.s.indexOf(r)+'">🔗 prueba</a></div></div>'}).join('');
  if(L.length>ST.sn)h+='<button class="btn mas" id="sm" type="button">Ver más ('+(L.length-ST.sn)+')</button>';
  $('sli').innerHTML=h||'<div class="sub">No hay señales con este filtro.</div>';
  var m=$('sm');if(m)m.onclick=function(){ST.sn+=40;listaS()};
 }
+
+// ---- verificación: descarga el archivo tal y como estaba en ese commit y enseña la señal ----
+var RAW='https://raw.githubusercontent.com/dashboard482/dashboard/',GH='https://github.com/dashboard482/dashboard/commit/';
+function cierra(){$('ov').className='ov'}
+$('ov').onclick=function(e){if(e.target===this||e.target.getAttribute('data-x'))cierra()};
+document.addEventListener('keydown',function(e){if(e.key==='Escape')cierra()});
+function fila(a,b){return '<div class="vr"><span>'+a+'</span><span>'+b+'</span></div>'}
+function verifica(tipo,r){
+ var file=tipo==='f'?'formaciones.json':'senales.json';
+ $('md').innerHTML='<h3>🔎 Verificación<button data-x="1" aria-label="Cerrar">✕</button></h3><div class="sub">Descargando de GitHub el archivo <b>'+file+'</b> tal y como estaba guardado…</div>';
+ $('ov').className='ov on';
+ var cmt=fetch('https://api.github.com/repos/dashboard482/dashboard/commits/'+r.sha).then(function(x){return x.ok?x.json():null}).catch(function(){return null});
+ Promise.all([fetch(RAW+r.sha+'/'+file).then(function(x){if(!x.ok)throw 0;return x.json()}),cmt]).then(function(v){
+  var j=v[0],c=v[1],x=null;
+  if(tipo==='f')x=(j.f||[]).filter(function(y){return y.s===r.s&&y.tf===r.tf&&y.k===r.k&&y.d===r.d})[0];
+  else x=(j.d||[]).filter(function(y){return y.s===r.s})[0];
+  var fc=c&&c.commit&&c.commit.committer&&c.commit.committer.date?new Date(c.commit.committer.date):null;
+  var h='<h3>🔎 Verificación<button data-x="1" aria-label="Cerrar">✕</button></h3>';
+  if(!x){h+='<div class="sub">No se ha encontrado la señal dentro del archivo. Puedes revisarlo a mano en GitHub.</div>'}
+  else{
+   h+='<div class="ok">✅ <b>Señal encontrada</b> en el archivo publicado'+(fc?' el <b>'+fc.toLocaleString('es-ES',{day:'numeric',month:'long',year:'numeric',hour:'2-digit',minute:'2-digit',timeZone:'Europe/Madrid'})+'</b>':'')+'. Ese archivo no se puede modificar después sin que GitHub lo registre.</div>';
+   h+=fila('Activo',esc(x.n)+' ('+esc(x.s)+')');
+   if(tipo==='f'){
+    h+=fila('Figura',(x.d==='alcista'?'▲ ':'▼ ')+(FN[x.k]||x.k)+' · '+TF[x.tf])+fila('Estado',x.e==='broken'?'Ruptura confirmada'+(x.hace!=null?' hace '+x.hace+' vela'+(x.hace===1?'':'s'):''):'En formación')+fila('Calidad',x.q)+
+     fila('Precio en ese momento',fmt(x.p))+fila('1.er objetivo',fmt(x.o))+fila('Objetivo completo',fmt(x.of))+(x.st!=null?fila('Stop',fmt(x.st)):'')+
+     fila('Escaneado el',fecha(j.t,1));
+    if(x.st==null)h+='<div class="sub" style="margin-top:8px">El stop ('+fmt(r.st)+') no venía en los archivos antiguos: se calcula con el mismo motor de Formaciones y las velas hasta ese momento. Desde el 16 dic va escrito en el propio archivo.</div>';
+   }else{
+    h+=fila('Señal',(x.lab==='Compra fuerte'?'🟢 ':x.lab==='Venta fuerte'?'🔴 ':'')+esc(x.lab))+fila('Nota',x.sc!=null?x.sc+' / 100':'—')+fila('Precio en ese momento',fmt(x.p))+fila('Calculado el',fecha(j.t,1));
+    if(x.r&&x.r.length)h+='<div class="sub" style="margin-top:8px"><b>Motivos publicados:</b><br>· '+x.r.map(esc).join('<br>· ')+'</div>';
+   }
+   h+='<details style="margin-top:10px"><summary style="font-size:12.5px">Ver el dato exacto del archivo</summary><pre>'+esc(JSON.stringify(x.r&&tipo==='s'?{s:x.s,n:x.n,lab:x.lab,sc:x.sc,p:x.p}:x))+'</pre></details>';
+  }
+  h+='<div class="sub" style="margin-top:10px">Código de versión: <b>'+r.sha.slice(0,7)+'</b> · <a href="'+GH+r.sha+'" target="_blank" rel="noopener">ver la versión en GitHub</a></div>';
+  $('md').innerHTML=h;
+ }).catch(function(){$('md').innerHTML='<h3>🔎 Verificación<button data-x="1" aria-label="Cerrar">✕</button></h3><div class="sub">No se ha podido descargar el archivo de GitHub ahora mismo. Inténtalo en un rato o <a href="'+GH+r.sha+'" target="_blank" rel="noopener">ábrelo en GitHub</a>.</div>'});
+}
+document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a.pv');if(!a)return;e.preventDefault();var f=a.getAttribute('data-f'),s=a.getAttribute('data-s');if(f!=null)verifica('f',A.f[+f]);else if(s!=null)verifica('s',A.s[+s])});
 })();
 </script>
 </body></html>

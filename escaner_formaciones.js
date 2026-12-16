@@ -39,7 +39,8 @@ for (const [sym, nom, grp] of lista) {
         p: P,
         o: x.obj != null ? +x.obj.toPrecision(6) : null,
         of: x.objF != null ? +x.objF.toPrecision(6) : null,
-        nv: x.nivel != null ? +x.nivel.toPrecision(6) : null
+        nv: x.nivel != null ? +x.nivel.toPrecision(6) : null,
+        st: x.stop != null ? +x.stop.toPrecision(6) : null
       });
     }
   }
