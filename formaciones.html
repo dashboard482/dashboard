@@ -394,13 +394,16 @@ function confTxt(x){
   if(!tot)return '';
   return '🧭 Marcos: '+par.join(' · ')+' → '+(ok===tot?(tot===1?'el otro marco con figura va en la misma dirección':'todos van en la misma dirección'):ok===0?(tot===1?'el otro marco con figura va en contra':'los otros marcos van en contra'):ok+' de '+tot+' coinciden');
 }
-function calcula(){
+function calcula(keep){
+  var pk=null,po=0;
+  if(keep&&PAT[SEL]){pk=PAT[SEL].k;for(var j=0;j<SEL;j++)if(PAT[j].k===pk)po++}
   PAT=[];SEL=0;
   var base=D[CUR]&&D[CUR].b;
   if(base&&base.length>=40){
     var sl=base.map(function(x){return x.slice()});sl[sl.length-1][4]=PX;
     PAT=detecta(sl,CUR);
   }
+  if(pk!=null){var c=-1,f=-1;for(var i=0;i<PAT.length;i++)if(PAT[i].k===pk){c++;if(f<0)f=i;if(c===po){f=i;break}}if(f>=0)SEL=f}
   try{calcConf()}catch(e){CONF={}}
 }
 // ---- datos ----
@@ -445,7 +448,7 @@ function vivo(sym,tok){
   function aplica(p){
     if(tok!==TOK||!BARS.length||!(p>0))return;
     PX=p;LIVE=true;var l=BARS[BARS.length-1];l[4]=p;if(p>l[2])l[2]=p;if(p<l[3])l[3]=p;
-    if(!aplica.t||Date.now()-aplica.t>1200){aplica.t=Date.now();calcula();estado();dibuja();tabla()}
+    if(!aplica.t||Date.now()-aplica.t>1200){aplica.t=Date.now();calcula(true);estado();dibuja();tabla()}
   }
   function poll(){
     var u='https://api.binance.com/api/v3/ticker/price?symbol='+bs;
