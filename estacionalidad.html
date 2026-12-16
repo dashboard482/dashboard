@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0d1117">
+<title>Estacionalidad · Hub Financiero</title>
+<meta name="description" content="¿Qué meses suelen ser buenos o malos para cada activo? Bolsa, oro, petróleo, dólar y cripto: rentabilidad de cada mes, % de años en positivo y patrón del año. Gratis, sin registrarse.">
+<meta property="og:title" content="Estacionalidad · Hub Financiero">
+<meta property="og:description" content="¿Septiembre es malo para la bolsa? ¿Octubre para Bitcoin? Cada mes de cada activo, con décadas de datos.">
+<meta property="og:image" content="https://dashboard482.github.io/dashboard/resumen.png">
+<style>
+:root{--bg:#0d1117;--pn:#131722;--p2:#1a1e29;--bd:#2a2e39;--ink:#d1d4dc;--st:#f0f3fa;--dim:#787b86;--ac:#2962ff;--up:#22b35e;--dn:#eb5757;--mid:#383838;--cur:#f7a600;color-scheme:dark}
+@media(prefers-color-scheme:light){:root{--bg:#f3f5f9;--pn:#fff;--p2:#eef1f7;--bd:#dde1ea;--ink:#363a45;--st:#0e1117;--dim:#6b6f7c;--up:#0a9d3a;--dn:#e02b2b;--mid:#efefef;--cur:#c77700;color-scheme:light}}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;-webkit-font-smoothing:antialiased}
+.wrap{max-width:820px;margin:0 auto;padding:calc(12px + env(safe-area-inset-top,0px) + var(--tgtop,0px)) 12px calc(28px + env(safe-area-inset-bottom,0px))}
+header{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.btn{font:inherit;cursor:pointer;border:1px solid var(--bd);background:var(--p2);color:var(--st);border-radius:8px;padding:7px 12px;font-size:13px;font-weight:600;text-decoration:none;display:inline-flex;align-items:center}
+.btn.x{background:#000;color:#fff;border-color:#333}
+h1{font-size:18px;margin:14px 0 4px;color:var(--st)}
+h2{font-size:14px;margin:0 0 8px;color:var(--st)}
+.sub{font-size:12.5px;color:var(--dim);line-height:1.5}
+.card{margin-top:12px;background:var(--pn);border:1px solid var(--bd);border-radius:12px;padding:14px}
+.ctl{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:12px}
+select{font:inherit;font-size:16px;background:var(--p2);color:var(--st);border:1px solid var(--bd);border-radius:10px;padding:9px 10px;flex:1;min-width:180px}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{font:inherit;font-size:12.5px;font-weight:600;border:1px solid var(--bd);background:var(--p2);color:var(--ink);border-radius:16px;padding:6px 12px;cursor:pointer}
+.chip.on{background:var(--ac);border-color:var(--ac);color:#fff}
+.hero{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.hero div{background:var(--p2);border-radius:10px;padding:10px}
+.hero small{font-size:11.5px;color:var(--dim)}
+.hero b{display:block;font-size:22px;color:var(--st);font-variant-numeric:tabular-nums;margin-top:2px}
+.hero em{font-style:normal;font-size:11.5px;color:var(--dim);display:block;margin-top:2px}
+.ver{font-size:13.5px;line-height:1.55;margin-top:10px}
+.nx{display:flex;gap:8px;margin-top:8px}
+.nx div{flex:1;border:1px solid var(--bd);border-radius:10px;padding:8px 10px;font-size:12.5px}
+.nx b{color:var(--st)}
+canvas{display:block;width:100%;touch-action:pan-y}
+.tip{position:absolute;pointer-events:none;background:var(--pn);border:1px solid var(--bd);border-radius:8px;padding:6px 9px;font-size:12px;color:var(--st);display:none;white-space:nowrap;box-shadow:0 4px 14px rgba(0,0,0,.3);z-index:5}
+.leg{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;color:var(--dim);margin:2px 0 6px}
+.leg i{display:inline-block;width:14px;height:3px;border-radius:2px;vertical-align:middle;margin-right:5px}
+.hm{overflow-x:auto;-webkit-overflow-scrolling:touch;max-height:520px;overflow-y:auto;position:relative}
+.hm table{border-collapse:separate;border-spacing:2px;font-size:10.5px;width:100%;min-width:360px}
+.hm th{font-weight:600;color:var(--dim);padding:3px 0;position:sticky;top:0;background:var(--pn);z-index:1}
+.hm td{text-align:center;border-radius:3px;padding:5px 0;font-variant-numeric:tabular-nums;cursor:default}
+.hm td.y{color:var(--dim);text-align:left;padding-right:4px;font-weight:600}
+.hm td.tot{font-weight:700}
+.hm td.na{background:transparent;color:var(--dim)}
+.rk{display:flex;justify-content:space-between;gap:8px;padding:8px 0;border-top:1px solid var(--bd);font-size:13px;cursor:pointer}
+.rk:first-child{border-top:none}
+.rk b{color:var(--st);font-weight:600}
+.rk span:last-child{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.up{color:var(--up)}.dn{color:var(--dn)}.dim{color:var(--dim)}
+.grp{font-size:11px;color:var(--dim);text-transform:uppercase;letter-spacing:.04em;margin:12px 0 2px}
+details summary{cursor:pointer;font-weight:600;color:var(--st);font-size:13.5px}
+details p,details li{font-size:13px;line-height:1.55}
+.nota{font-size:11.5px;color:var(--dim);line-height:1.5;margin-top:14px}
+</style></head><body>
+<div class="wrap">
+<header><a class="btn" href="index.html">← Hub</a><button class="btn x" id="shx" type="button">𝕏 Compartir</button></header>
+<h1>📅 Estacionalidad</h1>
+<div class="sub">¿Hay meses que suelen ser buenos o malos para un activo? Rentabilidad de cada mes del año, cuántos años subió y el patrón típico del año, con décadas de datos reales.</div>
+<div class="ctl"><select id="as"></select></div>
+<div class="ctl chips" id="pe"></div>
+
+<div class="card" id="ch"><div class="sub">Cargando…</div></div>
+
+<div class="card" id="cm" style="display:none"><h2>📊 Mes a mes</h2>
+ <div class="chips" id="me" style="margin-bottom:8px"></div>
+ <div style="position:relative"><canvas id="cb" style="height:230px"></canvas><div class="tip" id="tb"></div></div>
+ <div class="sub" style="margin-top:6px">Barra = rentabilidad de ese mes. Debajo, el % de años en que subió. En naranja, el mes actual.</div></div>
+
+<div class="card" id="cc" style="display:none"><h2>〰️ El patrón del año</h2>
+ <div class="leg" id="cl"></div>
+ <div style="position:relative"><canvas id="cv" style="height:230px"></canvas><div class="tip" id="tv"></div></div>
+ <div class="sub" style="margin-top:6px">Cómo va un año típico (la mediana de todos los años, sin que uno excepcional la distorsione) desde el 1 de enero hasta cada día, comparado con este año. Toca o pasa el dedo para ver cada fecha.</div></div>
+
+<div class="card" id="ct" style="display:none"><h2>🗓️ Año por año</h2>
+ <div class="sub" style="margin-bottom:8px">Cada casilla es lo que hizo ese mes de ese año. La última columna es el año completo.</div>
+ <div class="hm" id="hm"></div></div>
+
+<div class="card" id="cr" style="display:none"><h2 id="crt"></h2><div class="sub" id="crs" style="margin-bottom:4px"></div><div id="rk"></div></div>
+
+<div class="card"><details><summary>❓ Cómo se calcula y cómo usarlo</summary>
+<p><b>Rentabilidad de un mes</b> = cierre del último día del mes frente al cierre del último día del mes anterior. Solo cuentan meses completos (el mes en curso no entra en las estadísticas). En el bono a 10 años se mide el cambio de su rentabilidad en <b>puntos</b>, no en %.</p>
+<p><b>Media o mediana:</b> la media puede subir mucho por un solo año excepcional (por ejemplo, Bitcoin en 2017). La mediana es el año «del medio» y es más representativa de lo normal. Mira las dos.</p>
+<p><b>% de años al alza</b> es el dato más útil: un mes que sube 7 de cada 10 años es más fiable que uno con una media alta gracias a un año loco.</p>
+<p><b>Patrón sólido</b> solo se marca cuando hay al menos 15 años de datos y el mes sube (o baja) en el 70 % de los años o más. Con menos años, cualquier patrón puede ser casualidad.</p>
+<p><b>Cómo usarlo:</b> la estacionalidad es una tendencia de fondo, no una regla. Un buen mes histórico puede salir mal cualquier año (mira las casillas rojas). Úsala como contexto junto a la tendencia y el resto de herramientas, nunca sola.</p>
+<p><b>Datos:</b> cierres diarios de Yahoo Finance desde el inicio de cada serie (el S&amp;P 500 desde 1970, el oro desde 2000, Bitcoin desde 2014…). Se actualiza solo cada día.</p>
+</details></div>
+<div class="nota">Herramienta gratuita, sin registro y solo con ánimo de formación. No es asesoramiento financiero. Rentabilidades pasadas no garantizan rentabilidades futuras.</div>
+</div>
+<script src="telegram.js" defer></script>
+<script>
+(function(){
+'use strict';
+var $=function(i){return document.getElementById(i)};
+var WEB='https://dashboard482.github.io/dashboard/estacionalidad.html';
+var MES=['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
+var MC=['E','F','M','A','M','J','J','A','S','O','N','D'],M3=['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
+var HOY=new Date(),MA=HOY.getUTCMonth(),AA=HOY.getUTCFullYear();
+var E=null,ST={a:'spx',p:'20',m:'media'},D=null;
+try{var q=new URLSearchParams(location.search).get('a');if(q)ST.a=q}catch(e){}
+function css(n){return getComputedStyle(document.documentElement).getPropertyValue(n).trim()}
+function hex(h){h=h.replace('#','');return[parseInt(h.slice(0,2),16),parseInt(h.slice(2,4),16),parseInt(h.slice(4,6),16)]}
+function mix(v,esc){if(v==null)return 'transparent';var a=hex(css('--mid')),b=hex(css(v<0?'--dn':'--up')),t=Math.min(1,Math.abs(v)/esc);t=Math.sqrt(t);return 'rgb('+a.map(function(x,i){return Math.round(x+(b[i]-x)*t)}).join(',')+')'}
+function tinta(c){var m=c.match(/\d+/g);if(!m)return css('--ink');var l=(.2126*m[0]+.7152*m[1]+.0722*m[2])/255;return l>.6?'#111':'#fff'}
+function nf(x,d){return x.toLocaleString('es-ES',{minimumFractionDigits:d,maximumFractionDigits:d})}
+function act(){return E.a.filter(function(a){return a.k===ST.a})[0]||E.a[0]}
+// formato: % en general, puntos en el bono
+function F(x,d){if(x==null||isNaN(x))return '—';var y=act().y;if(y)return (x>=0?'+':'−')+nf(Math.abs(x),d==null?2:d)+' pp';return (x>=0?'+':'−')+nf(Math.abs(x*100),d==null?1:d)+' %'}
+function cls(x){return x>0?'up':x<0?'dn':'dim'}
+function abrir(u){try{if(window.Telegram&&Telegram.WebApp&&Telegram.WebApp.openLink)return Telegram.WebApp.openLink(u)}catch(e){}window.open(u,'_blank')}
+var PE=[['10','10 años'],['20','20 años'],['t','Todo el histórico']];
+
+fetch('estacionalidad.json',{cache:'no-cache'}).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(j){E=j;
+ if(!E.s[ST.a])ST.a='spx';
+ var g={};E.a.forEach(function(a){(g[a.g]=g[a.g]||[]).push(a)});
+ $('as').innerHTML=Object.keys(g).map(function(k){return '<optgroup label="'+k+'">'+g[k].map(function(a){return '<option value="'+a.k+'">'+a.n+'</option>'}).join('')+'</optgroup>'}).join('');
+ $('as').value=ST.a;
+ chipsP();carga();
+}).catch(function(){$('ch').innerHTML='<div class="sub">No se han podido cargar los datos. Vuelve a intentarlo en un rato.</div>'});
+$('as').onchange=function(){ST.a=this.value;try{history.replaceState(null,'','?a='+ST.a)}catch(e){}carga()};
+function chipsP(){$('pe').innerHTML=PE.map(function(x){return '<button class="chip'+(ST.p===x[0]?' on':'')+'" data-p="'+x[0]+'">'+x[1]+'</button>'}).join('')}
+$('pe').onclick=function(e){var v=e.target.getAttribute&&e.target.getAttribute('data-p');if(!v)return;ST.p=v;chipsP();if(D)todo()};
+$('me').onclick=function(e){var v=e.target.getAttribute&&e.target.getAttribute('data-m');if(!v)return;ST.m=v;todo()};
+
+// ---- datos del activo elegido ----
+function carga(){
+ var a=act();$('ch').innerHTML='<div class="sub">Cargando '+a.n+'…</div>';
+ fetch('historico/'+a.k+'.json').then(function(r){return r.json()}).then(function(j){
+  var P=[];j.t.forEach(function(t,i){var c=j.c[i];if(c!=null&&c>0)P.push([new Date((t>1e11?t:t*1000)),+c])});
+  var fin={};P.forEach(function(p){fin[p[0].getUTCFullYear()*12+p[0].getUTCMonth()]=p[1]});
+  var ks=Object.keys(fin).map(Number).sort(function(x,y){return x-y}),R={};
+  for(var i=1;i<ks.length;i++){var k=ks[i];if(ks[i-1]!==k-1)continue;R[k]=a.y?fin[k]-fin[k-1]:fin[k]/fin[k-1]-1}
+  D={a:a,P:P,R:R,fin:fin};todo();
+ }).catch(function(){$('ch').innerHTML='<div class="sub">No se han podido cargar los datos de este activo.</div>'});
+}
+function desde(){var f=AA-1;return ST.p==='10'?f-9:ST.p==='20'?f-19:0}
+function statsMes(m){var v=[],ys=[];for(var k in D.R){k=+k;var y=Math.floor(k/12);if(k%12===m&&y>=desde()&&k<AA*12+MA){v.push(D.R[k]);ys.push(y)}}
+ if(!v.length)return null;var s=v.slice().sort(function(x,y){return x-y}),md=s.length%2?s[s.length>>1]:(s[s.length/2-1]+s[s.length/2])/2;
+ var bi=v.indexOf(Math.max.apply(null,v)),wi=v.indexOf(Math.min.apply(null,v));
+ return{n:v.length,me:v.reduce(function(a,b){return a+b},0)/v.length,md:md,up:v.filter(function(x){return x>0}).length,best:[ys[bi],v[bi]],worst:[ys[wi],v[wi]]}}
+function todo(){var S=[];for(var m=0;m<12;m++)S.push(statsMes(m));D.S=S;hero();barras();curva();tabla();ranking()}
+
+function veredicto(s){if(!s)return '';var p=s.up/s.n;if(s.n>=15&&p>=.7)return '<span class="up">✅ Patrón sólido al alza</span>: ha subido en '+s.up+' de '+s.n+' años.';
+ if(s.n>=15&&p<=.3)return '<span class="dn">⚠️ Patrón sólido a la baja</span>: solo ha subido en '+s.up+' de '+s.n+' años.';
+ if(s.n<15)return '<span class="dim">Pocos años de datos ('+s.n+'): tómalo con mucha cautela.</span>';
+ return p>=.6?'Suele ser un mes algo favorable, sin ser un patrón fuerte.':p<=.4?'Suele ser un mes algo flojo, sin ser un patrón fuerte.':'No hay un patrón claro: sube y baja casi por igual.'}
+function hero(){
+ var s=D.S[MA],a=D.a,n1=D.S[(MA+1)%12],n2=D.S[(MA+2)%12],per=PE.filter(function(x){return x[0]===ST.p})[0][1].toLowerCase();
+ if(!s){$('ch').innerHTML='<div class="sub">No hay datos suficientes de '+a.n+' para este periodo.</div>';return}
+ var enc=D.R[AA*12+MA]===undefined?null:null,ult=D.P[D.P.length-1],prev=D.fin[AA*12+MA-1],cur=prev?(a.y?ult[1]-prev:ult[1]/prev-1):null;
+ $('ch').innerHTML='<h2>📅 '+MES[MA]+' en '+a.n+' <span class="dim" style="font-weight:400">· '+(ST.p==='t'||a.d>desde()?'desde '+Math.max(a.d,desde()):per)+'</span></h2>'+
+  '<div class="hero"><div><small>Años al alza</small><b class="'+(s.up/s.n>=.5?'up':'dn')+'">'+nf(s.up/s.n*100,0)+' %</b><em>'+s.up+' de '+s.n+' años</em></div>'+
+  '<div><small>Rentabilidad media</small><b class="'+cls(s.me)+'">'+F(s.me)+'</b><em>mediana '+F(s.md)+'</em></div>'+
+  '<div><small>Mejor '+M3[MA]+'</small><b class="up" style="font-size:17px">'+F(s.best[1])+'</b><em>en '+s.best[0]+'</em></div>'+
+  '<div><small>Peor '+M3[MA]+'</small><b class="dn" style="font-size:17px">'+F(s.worst[1])+'</b><em>en '+s.worst[0]+'</em></div></div>'+
+  '<div class="ver">'+veredicto(s)+(cur!=null?' Este '+M3[MA]+' va <b class="'+cls(cur)+'">'+F(cur)+'</b> hasta ahora.':'')+'</div>'+
+  '<div class="nx">'+[n1,n2].map(function(x,i){var m=(MA+1+i)%12;return '<div>Luego, <b>'+MES[m].toLowerCase()+'</b>: '+(x?'<span class="'+cls(x.me)+'">'+F(x.me)+'</span> · sube '+nf(x.up/x.n*100,0)+' %':'—')+'</div>'}).join('')+'</div>';
+ $('shx').onclick=function(){var t='📅 Estacionalidad: '+MES[MA].toLowerCase()+' en '+a.n+' ha subido '+s.up+' de '+s.n+' años ('+F(s.me)+' de media).';
+  t+='\nCada mes de bolsa, oro, petróleo, dólar y cripto, con décadas de datos.\nGratis, sin registrarse y solo con ánimo de formación 👉 ';abrir('https://twitter.com/intent/tweet?text='+encodeURIComponent(t)+'&url='+encodeURIComponent(WEB+'?a='+a.k))};
+}
+
+// ---- barras por mes ----
+function lienzo(cv){var dpr=window.devicePixelRatio||1,W=cv.clientWidth,H=cv.clientHeight;cv.width=W*dpr;cv.height=H*dpr;var x=cv.getContext('2d');x.setTransform(dpr,0,0,dpr,0,0);x.clearRect(0,0,W,H);x.font='10.5px -apple-system,Segoe UI,Roboto,sans-serif';return{x:x,W:W,H:H}}
+function barras(){
+ $('cm').style.display='';
+ $('me').innerHTML=[['media','Media'],['mediana','Mediana']].map(function(x){return '<button class="chip'+(ST.m===x[0]?' on':'')+'" data-m="'+x[0]+'">'+x[1]+'</button>'}).join('');
+ var L=lienzo($('cb')),x=L.x,W=L.W,H=L.H,v=D.S.map(function(s){return s?(ST.m==='media'?s.me:s.md):null});
+ var mx=Math.max.apply(null,v.map(function(z){return Math.abs(z||0)}))||1,l=36,r=4,T=10,B=34,pw=W-l-r,ph=H-T-B,bw=pw/12;
+ function Y(z){return T+ph/2-(z/mx)*(ph/2)}
+ x.strokeStyle=css('--bd');x.fillStyle=css('--dim');x.textAlign='right';x.textBaseline='middle';
+ [-mx,-mx/2,0,mx/2,mx].forEach(function(z){var y=Math.round(Y(z))+.5;x.setLineDash(z?[2,3]:[]);x.beginPath();x.moveTo(l,y);x.lineTo(l+pw,y);x.stroke();x.setLineDash([]);x.fillText(F(z,act().y?2:1).replace(' %','%').replace(' pp',''),l-4,y)});
+ x.textAlign='center';
+ v.forEach(function(z,i){var cx=l+i*bw+bw/2,w=Math.max(6,bw*.62);if(z!=null){var y0=Y(0),y1=Y(z),h=Math.abs(y1-y0);
+  x.fillStyle=css(z>=0?'--up':'--dn');var top=Math.min(y0,y1);
+  // extremo de datos redondeado (4px), anclado a la línea de cero
+  var rr=Math.min(4,h);x.beginPath();if(z>=0){x.moveTo(cx-w/2,y0);x.lineTo(cx-w/2,top+rr);x.quadraticCurveTo(cx-w/2,top,cx-w/2+rr,top);x.lineTo(cx+w/2-rr,top);x.quadraticCurveTo(cx+w/2,top,cx+w/2,top+rr);x.lineTo(cx+w/2,y0)}
+  else{var bot=top+h;x.moveTo(cx-w/2,y0);x.lineTo(cx-w/2,bot-rr);x.quadraticCurveTo(cx-w/2,bot,cx-w/2+rr,bot);x.lineTo(cx+w/2-rr,bot);x.quadraticCurveTo(cx+w/2,bot,cx+w/2,bot-rr);x.lineTo(cx+w/2,y0)}
+  x.closePath();x.fill()}
+  if(i===MA){x.strokeStyle=css('--cur');x.lineWidth=2;x.strokeRect(l+i*bw+1,T,bw-2,ph);x.lineWidth=1}
+  x.fillStyle=i===MA?css('--cur'):css('--ink');x.textBaseline='top';x.fillText(MC[i],cx,T+ph+4);
+  var s=D.S[i];x.fillStyle=css('--dim');x.font='9.5px -apple-system,Segoe UI,Roboto,sans-serif';x.fillText(s?nf(s.up/s.n*100,0)+'%':'',cx,T+ph+18);x.font='10.5px -apple-system,Segoe UI,Roboto,sans-serif'});
+ D.bar={l:l,bw:bw};
+}
+(function(){var cv=$('cb'),tip=$('tb');function mv(e){if(!D||!D.bar)return;var r=cv.getBoundingClientRect(),cx=(e.touches?e.touches[0].clientX:e.clientX)-r.left,i=Math.floor((cx-D.bar.l)/D.bar.bw);if(i<0||i>11||!D.S[i]){tip.style.display='none';return}
+ var s=D.S[i];tip.innerHTML='<b>'+MES[i]+'</b><br>Media '+F(s.me)+' · mediana '+F(s.md)+'<br>Subió '+s.up+' de '+s.n+' años<br><span class="dim">Mejor '+F(s.best[1])+' ('+s.best[0]+') · peor '+F(s.worst[1])+' ('+s.worst[0]+')</span>';tip.style.display='block';var tw=tip.offsetWidth;tip.style.left=Math.max(0,Math.min(cv.clientWidth-tw,D.bar.l+i*D.bar.bw+D.bar.bw/2-tw/2))+'px';tip.style.top='0px'}
+ cv.addEventListener('mousemove',mv);cv.addEventListener('touchstart',mv,{passive:true});cv.addEventListener('touchmove',mv,{passive:true});cv.addEventListener('mouseleave',function(){tip.style.display='none'});cv.addEventListener('touchend',function(){setTimeout(function(){tip.style.display='none'},2000)});})();
+
+// ---- patrón del año ----
+function curva(){
+ var a=D.a,P=D.P,d0=desde(),byY={};
+ // precio al cierre de cada día del año (arrastrando el último), relativo al último cierre del año anterior
+ P.forEach(function(p){var y=p[0].getUTCFullYear();(byY[y]=byY[y]||[]).push(p)});
+ var anos=Object.keys(byY).map(Number).filter(function(y){return y>=Math.max(d0,a.d)&&y<AA&&byY[y-1]}),vs=[];for(var q=0;q<366;q++)vs.push([]);
+ function camino(y){var base=byY[y-1][byY[y-1].length-1][1],arr=new Array(366).fill(null),j=0,L=byY[y],last=null;
+  for(var dd=0;dd<366;dd++){var t=Date.UTC(y,0,1)+dd*864e5;if(new Date(t).getUTCFullYear()!==y)break;while(j<L.length&&L[j][0].getTime()<t+864e5){last=L[j][1];j++}arr[dd]=last==null?(a.y?0:0):(a.y?last-base:last/base-1)}return arr}
+ anos.forEach(function(y){var c=camino(y);c.forEach(function(v,i){if(v!=null)vs[i].push(v)})});
+ var nA=anos.length,med=vs.map(function(v,i){if(i>=365||v.length<Math.max(1,nA*.6))return null;v.sort(function(p,q){return p-q});var m=v.length>>1;return v.length%2?v[m]:(v[m-1]+v[m])/2}),cur=byY[AA]&&byY[AA-1]?camino(AA):null;
+ if(cur){var hoyD=Math.floor((Date.UTC(AA,MA,HOY.getUTCDate())-Date.UTC(AA,0,1))/864e5);cur=cur.map(function(v,i){return i<=hoyD?v:null})}
+ if(!anos.length){$('cc').style.display='none';return}
+ $('cc').style.display='';
+ $('cl').innerHTML='<span><i style="background:var(--ac)"></i>Año típico (mediana de '+anos.length+' años)</span>'+(cur?'<span><i style="background:var(--cur)"></i>'+AA+'</span>':'');
+ D.cv={med:med,cur:cur,n:anos.length};dibCurva();
+}
+function dibCurva(){var c=D.cv;if(!c)return;var L=lienzo($('cv')),x=L.x,W=L.W,H=L.H,all=c.med.concat(c.cur||[]).filter(function(v){return v!=null});
+ var mn=Math.min(0,Math.min.apply(null,all)),mx=Math.max(0,Math.max.apply(null,all)),pd=(mx-mn)*.08||.01;mn-=pd;mx+=pd;
+ var l=44,r=6,T=8,B=20,pw=W-l-r,ph=H-T-B;function X(i){return l+i/365*pw}function Y(v){return T+(1-(v-mn)/(mx-mn))*ph}
+ x.textAlign='right';x.textBaseline='middle';for(var k=0;k<=4;k++){var v=mn+(mx-mn)*k/4,y=Math.round(Y(v))+.5;x.strokeStyle=css('--bd');x.beginPath();x.moveTo(l,y);x.lineTo(l+pw,y);x.stroke();x.fillStyle=css('--dim');x.fillText(F(v,act().y?2:0).replace(' %','%').replace(' pp',''),l-4,y)}
+ x.strokeStyle=css('--dim');x.setLineDash([3,3]);x.beginPath();x.moveTo(l,Y(0));x.lineTo(l+pw,Y(0));x.stroke();x.setLineDash([]);
+ x.textAlign='center';x.textBaseline='top';x.fillStyle=css('--dim');for(var m=0;m<12;m+=2){var dd=(Date.UTC(2001,m,1)-Date.UTC(2001,0,1))/864e5;x.fillText(M3[m],X(dd+14),T+ph+5)}
+ function linea(arr,col,w){x.strokeStyle=col;x.lineWidth=w;x.beginPath();var s=false;arr.forEach(function(v,i){if(v==null){s=false;return}if(!s){x.moveTo(X(i),Y(v));s=true}else x.lineTo(X(i),Y(v))});x.stroke()}
+ linea(c.med,css('--ac'),2);if(c.cur)linea(c.cur,css('--cur'),2);
+ D.cvg={X:X,l:l,pw:pw};
+}
+(function(){var cv=$('cv'),tip=$('tv');function mv(e){if(!D||!D.cvg)return;var r=cv.getBoundingClientRect(),cx=(e.touches?e.touches[0].clientX:e.clientX)-r.left,i=Math.round((cx-D.cvg.l)/D.cvg.pw*365);if(i<0||i>365){tip.style.display='none';return}
+ var f=new Date(Date.UTC(2001,0,1)+i*864e5),c=D.cv;tip.innerHTML=f.getUTCDate()+' '+M3[f.getUTCMonth()]+'<br><span style="color:var(--ac)">Año típico: <b>'+F(c.med[i])+'</b></span>'+(c.cur&&c.cur[i]!=null?'<br><span style="color:var(--cur)">'+AA+': <b>'+F(c.cur[i])+'</b></span>':'');
+ tip.style.display='block';var tw=tip.offsetWidth;tip.style.left=Math.max(0,Math.min(cv.clientWidth-tw,D.cvg.X(i)-tw/2))+'px';tip.style.top='0px'}
+ cv.addEventListener('mousemove',mv);cv.addEventListener('touchstart',mv,{passive:true});cv.addEventListener('touchmove',mv,{passive:true});cv.addEventListener('mouseleave',function(){tip.style.display='none'});cv.addEventListener('touchend',function(){setTimeout(function(){tip.style.display='none'},2000)});})();
+window.addEventListener('resize',function(){if(D&&D.S){barras();dibCurva()}});
+
+// ---- tabla año por año ----
+function tabla(){
+ var a=D.a,y0=Math.max(desde(),a.d),rows=[],esc=0,vals=[];
+ for(var y=AA;y>=y0;y--){var row=[];for(var m=0;m<12;m++){var v=D.R[y*12+m];row.push(v===undefined?null:v);if(v!==undefined)vals.push(Math.abs(v))}
+  var e=D.fin[(y-1)*12+11],f=D.fin[y*12+11]||(y===AA?D.P[D.P.length-1][1]:null),tot=e&&f?(a.y?f-e:f/e-1):null;rows.push([y,row,tot])}
+ vals.sort(function(p,q){return p-q});esc=vals[Math.floor(vals.length*.9)]||.05;
+ var h='<table><thead><tr><th></th>'+MC.map(function(c,i){return '<th'+(i===MA?' style="color:var(--cur)"':'')+'>'+c+'</th>'}).join('')+'<th>Año</th></tr></thead><tbody>';
+ rows.forEach(function(r){h+='<tr><td class="y">'+r[0]+'</td>'+r[1].map(function(v,i){var en=r[0]===AA&&i===MA;if(v==null&&!en)return '<td class="na">·</td>';
+   if(en){var prev=D.fin[AA*12+MA-1],ult=D.P[D.P.length-1][1];v=prev?(a.y?ult-prev:ult/prev-1):null;if(v==null)return '<td class="na">·</td>'}
+   var bg=mix(v,esc);return '<td title="'+MES[i]+' '+r[0]+': '+F(v)+(en?' (en curso)':'')+'" style="background:'+bg+';color:'+tinta(bg)+(en?';outline:2px solid var(--cur);outline-offset:-2px':'')+'">'+(a.y?nf(v,2).replace(/^(-?)0,/,'$1,'):nf(v*100,Math.abs(v)<.1?1:0)).replace('-','−')+'</td>'}).join('')+
+  (r[2]==null?'<td class="na">·</td>':'<td class="tot" style="background:'+mix(r[2],esc*3)+';color:'+tinta(mix(r[2],esc*3))+'">'+(a.y?nf(r[2],2):nf(r[2]*100,0)).replace('-','−')+'</td>')+'</tr>'});
+ h+='</tbody></table>';$('hm').innerHTML=h;$('ct').style.display='';
+}
+
+// ---- ranking del mes ----
+function ranking(){
+ var p=ST.p,L=E.a.map(function(a){var s=E.s[a.k]&&E.s[a.k][p]&&E.s[a.k][p][MA];return s?{k:a.k,n:a.n,y:a.y,me:s[0],md:s[1],up:s[2],nn:s[3]}:null}).filter(function(x){return x&&x.nn>=8&&!x.y&&x.k!=='vix'});
+ L.sort(function(a,b){return b.up-a.up||b.md-a.md});
+ function f(x){return '<div class="rk" data-k="'+x.k+'"><span><b>'+x.n+'</b><br><span class="dim" style="font-size:11.5px">'+x.nn+' años · mediana '+(x.md>=0?'+':'−')+nf(Math.abs(x.md*100),1)+' %</span></span><span><span class="'+(x.up>=50?'up':'dn')+'" style="font-weight:700">sube '+x.up+' %</span><br><span class="'+cls(x.me)+'" style="font-size:12px">media '+(x.me>=0?'+':'−')+nf(Math.abs(x.me*100),1)+' %</span></span></div>'}
+ $('crt').textContent='🏆 ¿Qué suele ir mejor en '+MES[MA].toLowerCase()+'?';
+ $('crs').innerHTML='Todos los activos del Hub ordenados por el % de años en que subieron en '+MES[MA].toLowerCase()+' ('+PE.filter(function(x){return x[0]===ST.p})[0][1].toLowerCase()+'). Toca uno para verlo.';
+ $('rk').innerHTML='<div class="grp">Los más constantes al alza</div>'+L.slice(0,8).map(f).join('')+'<div class="grp">Los más flojos</div>'+L.slice(-5).reverse().map(f).join('');
+ $('cr').style.display='';
+}
+$('rk').onclick=function(e){var t=e.target.closest('.rk');if(!t)return;ST.a=t.getAttribute('data-k');$('as').value=ST.a;try{history.replaceState(null,'','?a='+ST.a)}catch(x){}carga();window.scrollTo({top:0,behavior:'smooth'})};
+})();
+</script>
+</body></html>
